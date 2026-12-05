@@ -1,3 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>seloAI Core Pro</title>
+<script src="https://telegram.org"></script>
+<style>
+:root{--bg:#040711;--card:#0b1120;--acc:#00f2fe;--acc2:#4facfe;--gold:#fbbf24;--grn:#10b981;--red:#ef4444}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 0%,#0f2942 0%,var(--bg) 70%);color:#f8fafc;margin:0;padding:12px 12px 88px;min-height:100vh}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,23,42,.85);border:1px solid rgba(0,242,254,.25);border-radius:16px;margin-bottom:14px}
+.badge{background:rgba(0,242,254,.15);border:1px solid var(--acc);padding:6px 12px;border-radius:12px;font-weight:800;color:var(--acc);font-size:13px}
+.core{position:relative;width:175px;height:175px;margin:6px auto 14px;display:flex;align-items:center;justify-content:center}
+.r1{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(0,242,254,.45);animation:sp 14s linear infinite}
+.r2{position:absolute;inset:12px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-bottom-color:var(--gold);animation:spR 6s linear infinite}
+.cin{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#132a46,#060b19);box-shadow:0 0 28px rgba(0,242,254,.3),inset 0 0 18px rgba(0,242,254,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.gift{position:absolute;right:-15px;bottom:5px;background:rgba(0,242,254,.18);border:1px solid var(--acc);border-radius:14px;padding:7px 10px;text-align:center;font-size:10px;font-weight:700;color:var(--acc);cursor:pointer;z-index:5}
+@keyframes sp{100%{transform:rotate(360deg)}}@keyframes spR{100%{transform:rotate(-360deg)}}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.st{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
+.bar{height:7px;background:#1e293b;border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));width:5%;transition:.3s}
+.btn{width:100%;padding:14px;border:none;border-radius:15px;background:linear-gradient(90deg,var(--acc2),var(--acc));color:#040711;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 16px rgba(0,242,254,.3)}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sbtn{background:rgba(0,242,254,.12);border:1px solid var(--acc);color:var(--acc);padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+.sbtn:disabled{opacity:.4;border-color:#64748b;color:#64748b}
+.lvl-card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px;text-align:center}
 @keyframes sp{100%{transform:rotate(360deg)}}@keyframes spR{100%{transform:rotate(-360deg)}}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
