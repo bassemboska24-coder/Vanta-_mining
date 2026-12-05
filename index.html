@@ -1,52 +1,154 @@
-<!-- PAGE 4: VAULT -->
-<div id="p4" class="pg">
-  <div class="card">
-    <b>1. Link Tonkeeper Wallet</b>
-    <input id="uw" placeholder="Enter TON Address (UQ...)">
-    <button class="sbtn" style="width:100%;padding:11px" id="wb" onclick="svW()">Connect Wallet</button>
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>seloAI Mining</title>
+<script src="https://telegram.org"></script>
+<style>
+:root{--bg:#070514;--card:rgba(255,255,255,0.06);--p:#8b5cf6;--g:#10b981;--gold:#f59e0b;--cyan:#06b6d4}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#221456 0%,var(--bg) 75%);color:#fff;margin:0;padding:14px 14px 85px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid rgba(255,255,255,0.1);padding:10px 14px;border-radius:16px;margin-bottom:14px}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px}
+.bal{background:rgba(139,92,246,0.25);border:1px solid var(--p);padding:6px 14px;border-radius:20px;font-weight:bold;font-size:14px}
+.card{background:var(--card);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:18px;margin-bottom:12px}
+.orb{width:100px;height:100px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--p),#2e1065);box-shadow:0 0 40px rgba(139,92,246,0.55);animation:pulse 3s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.cnt{font-size:34px;font-weight:800;margin:6px 0;text-shadow:0 0 15px rgba(139,92,246,0.7)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.box{background:var(--card);border:1px solid rgba(255,255,255,0.07);padding:12px;border-radius:14px;text-align:center}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--p),#6d28d9);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 4px 18px rgba(139,92,246,0.45)}
+.btn:active{transform:scale(0.97)}
+.btn-s{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:8px 14px;border-radius:10px;font-weight:bold;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.tab{display:none}.tab.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,7,26,0.97);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,0.1);display:flex;padding:9px 0;z-index:99}
+.nav div{flex:1;text-align:center;font-size:11px;color:#71717a;cursor:pointer}
+.nav div.on{color:#a78bfa;font-weight:bold}
+.nav span{display:block;font-size:20px;margin-bottom:2px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.4);color:#fff;margin:8px 0;outline:none}
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:bold;display:none;z-index:999;box-shadow:0 4px 15px rgba(0,0,0,0.5)}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="top">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="av" id="av">S</div>
+    <div>
+      <div id="uname" style="font-weight:bold;font-size:14px">seloAI Miner</div>
+      <div id="vstat" style="font-size:11px;color:var(--gold)">⚠️ Unverified</div>
+    </div>
   </div>
-  <div class="card">
-    <b>2. Node Verification (0.05 TON)</b>
-    <p style="font-size:11px;color:#94a3b8">One-time 0.05 TON anti-bot fee to activate withdrawals.</p>
-    <button class="btn" style="padding:13px;font-size:13px" onclick="vfy()">Verify via Tonkeeper (0.05 TON)</button>
+  <div class="bal">🪙 <span id="bal">0.00</span> seloAI</div>
+</div>
+
+<!-- 1. Mining -->
+<div id="t1" class="tab on">
+  <div class="card" style="text-align:center">
+    <div class="orb"></div>
+    <div style="font-size:12px;color:#a1a1aa">Live Cloud Mining</div>
+    <div class="cnt" id="cnt">+0.000000</div>
+    <div id="lvl" style="font-size:12px;color:var(--cyan);font-weight:bold">Level 1 (Basic)</div>
   </div>
+  <div class="grid">
+    <div class="box"><small style="color:#a1a1aa">Mining Speed</small><div style="font-weight:bold;color:var(--gold);margin-top:4px">⚡ <span id="rate">500</span> / day</div></div>
+    <div class="box"><small style="color:#a1a1aa">STON.fi Holding</small><div style="font-weight:bold;color:var(--cyan);margin-top:4px">💎 <span id="held">0</span> seloAI</div></div>
+  </div>
+  <button class="btn" onclick="claim()">⛏️ Claim Mined Coins</button>
+
+  <div style="font-size:14px;font-weight:bold;margin:16px 0 8px">🚀 Mining Levels (Based on Holding)</div>
+  <div class="card row" style="padding:12px"><div><b>Level 1</b><br><small style="color:#a1a1aa">Free for everyone</small></div><b style="color:var(--gold)">500 / day</b></div>
+  <div class="card row" style="padding:12px;border-color:var(--p)"><div><b>Level 2 (STON.fi Pro)</b><br><small style="color:#a1a1aa">Hold 116 seloAI in wallet</small></div><b style="color:var(--g)">650 / day</b></div>
+</div>
+
+<!-- 2. Tasks & Promo -->
+<div id="t2" class="tab">
+  <div class="card row"><div><b>📅 Daily Check-in</b><br><small style="color:var(--gold)">+100 seloAI every 24h</small></div><button class="btn-s" id="dbtn" onclick="daily()">Claim</button></div>
+  <div class="card row"><div><b>📢 Official Channel</b><br><small style="color:var(--gold)">+250 seloAI</small></div><button class="btn-s" onclick="joinTask('https://t.me)">Join</button></div>
+  <div class="card row"><div><b>💬 Community Chat</b><br><small style="color:var(--gold)">+250 seloAI</small></div><button class="btn-s" onclick="joinTask('https://t.me)">Join</button></div>
+
   <div class="card">
-    <b>3. Vault Payout</b>
-    <p style="font-size:11px;color:var(--gold)">• Min Payout: 10,000 seloAI<br>• Required STON.fi Hold: 25% (2,500 seloAI)</p>
-    <button class="btn" style="background:linear-gradient(90deg,#10b981,#34d399);padding:13px;font-size:13px" onclick="wdr()">Withdraw 10,000 seloAI</button>
+    <b>📣 Promote Your Channel/Group (+300 seloAI)</b>
+    <input id="plink" placeholder="Enter Telegram link (https://t.me...)">
+    <button class="btn" style="padding:12px" onclick="promo()">Submit Link & Get Reward</button>
   </div>
 </div>
 
-<div class="dock">
-  <div class="on" onclick="nav('p1',this)"><i>⚛️</i>Core</div>
-  <div onclick="nav('p2',this)"><i>🎯</i>Tasks</div>
-  <div onclick="nav('p3',this)"><i>🔗</i>Invite</div>
-  <div onclick="nav('p4',this)"><i>🔐</i>Vault</div>
+<!-- 3. Friends -->
+<div id="t3" class="tab">
+  <div class="card" style="text-align:center">
+    <div style="font-size:38px;margin-bottom:6px">🤝</div>
+    <b>Invite Friends & Earn 10% Lifetime!</b>
+    <p style="font-size:12px;color:#a1a1aa">Get 200 seloAI instantly + 10% of every friend's mining earnings.</p>
+    <input id="rlink" readonly value="https://t.me">
+    <button class="btn" onclick="copyRef()">📋 Copy Referral Link</button>
+  </div>
+</div>
+
+<!-- 4. Wallet & Withdraw -->
+<div id="t4" class="tab">
+  <div class="card">
+    <b>1. Connect TON Wallet (Tonkeeper)</b>
+    <p style="font-size:12px;color:#a1a1aa">Required to verify STON.fi balance and receive payouts.</p>
+    <input id="uwallet" placeholder="Paste your TON wallet address (UQ...)">
+    <button class="btn-s" style="width:100%;padding:11px" id="wbtn" onclick="saveWallet()">🔗 Save & Connect Wallet</button>
+  </div>
+
+  <div class="card">
+    <b>2. Account Verification (0.05 TON)</b>
+    <p style="font-size:12px;color:#a1a1aa">Pay 0.05 TON network fee to unlock withdrawals and prevent bots.</p>
+    <button class="btn" onclick="payVerify()">✅ Pay 0.05 TON via Tonkeeper & Verify</button>
+  </div>
+
+  <div class="card">
+    <b>3. Withdraw Earnings</b>
+    <p style="font-size:12px;color:var(--gold)">• Minimum Withdraw: 10,000 seloAI<br>• Holding Rule: Must hold 25% (2,500 seloAI) in STON.fi wallet</p>
+    <button class="btn" style="background:linear-gradient(90deg,#10b981,#059669)" onclick="withdraw()">💸 Withdraw 10,000 seloAI</button>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="on" onclick="go('t1',this)"><span>⛏️</span>Mine</div>
+  <div onclick="go('t2',this)"><span>📋</span>Tasks</div>
+  <div onclick="go('t3',this)"><span>👥</span>Friends</div>
+  <div onclick="go('t4',this)"><span>👛</span>Wallet</div>
 </div>
 
 <script>
 const tg=window.Telegram.WebApp;tg.expand();
-const ADMIN="UQAriHYflBg8odZ9zDsc2HF21-pboYzRD9wBycmnHtA_Pg5u";
-const usr=tg.initDataUnsafe?.user;
-if(usr){
-  document.getElementById('un').innerText=usr.first_name;
-  document.getElementById('rl').value=`https://t.me{usr.id}`;
+const ADMIN_WALLET="UQAriHYflBg8odZ9zDsc2HF21-pboYzRD9wBycmnHtA_Pg5u";
+const u=tg.initDataUnsafe?.user;
+if(u){
+  document.getElementById('uname').innerText=u.first_name;
+  document.getElementById('av').innerText=u.first_name[0].toUpperCase();
+  document.getElementById('rlink').value=`https://t.me{u.id}`;
 }
-let b=parseFloat(localStorage.getItem('c_b'))||0;
-let t=parseInt(localStorage.getItem('c_t'))||Date.now();
-let r=parseInt(localStorage.getItem('c_r'))||500;
-let h=parseInt(localStorage.getItem('c_h'))||0;
-let v=localStorage.getItem('c_v')==='1';
-let y=0;
 
-ui();
-setInterval(()=>{y=((Date.now()-t)/1000)*(r/86400);document.getElementById('cn').innerText=y.toFixed(5)},100);
+let bal=parseFloat(localStorage.getItem('s_bal'))||0;
+let last=parseInt(localStorage.getItem('s_last'))||Date.now();
+let rate=parseInt(localStorage.getItem('s_rate'))||500;
+let held=parseInt(localStorage.getItem('s_held'))||0;
+let ver=localStorage.getItem('s_ver')==='1';
+let m=0;
 
-function pop(s,e=0){const x=document.getElementById('msg');x.innerText=s;x.style.background=e?'#ef4444':'#10b981';x.style.display='block';setTimeout(()=>x.style.display='none',2800)}
-function nav(id,el){document.querySelectorAll('.pg,.dock div').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');el.classList.add('on')}
-function sv(){localStorage.setItem('c_b',b);localStorage.setItem('c_t',t);localStorage.setItem('c_r',r);localStorage.setItem('c_h',h);localStorage.setItem('c_v',v?'1':'0')}
-function ui(){
-  document.getElementById('bl').innerText=b.toFixed(2);
-  document.getElementById('rt').innerText=r;
-  document.getElementById('hd').innerText=h;
-  if(h>=116)document.getElementById('lv').innerText="TIER 2 PRO ⭐";
+updateUI();
+setInterval(()=>{m=((Date.now()-last)/1000)*(rate/86400);document.getElementById('cnt').innerText="+"+m.toFixed(6)},150);
+
+function msg(t,err=0){const e=document.getElementById('toast');e.innerText=t;e.style.background=err?'#ef4444':'#10b981';e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
+function go(id,el){document.querySelectorAll('.tab,.nav div').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');el.classList.add('on')}
+function save(){localStorage.setItem('s_bal',bal);localStorage.setItem('s_last',last);localStorage.setItem('s_rate',rate);localStorage.setItem('s_held',held);localStorage.setItem('s_ver',ver?'1':'0')}
+function updateUI(){
+  document.getElementById('bal').innerText=bal.toFixed(2);
+  document.getElementById('rate').innerText=rate;
+  document.getElementById('held').innerText=held;
+  if(held>=116)document.getElementById('lvl').innerText="Level 2 (STON.fi Pro) ⭐";
+  if(ver)document.getElementById('vstat').innerText="✅ Verified";
+}
+function claim(){if(m>0.0001){bal+=m;last=Date.now();save();updateUI();msg(`Claimed ${m.toFixed(4)} seloAI!`)}}
+function daily(){bal+=100;save();updateUI();document.getElementById('dbtn').disabled=1;document.getElementById('dbtn').innerText="Claimed ✓";msg("Added 100 seloAI!")}
+function joinTask(url,rew,btn){tg.openTelegramLink(url);setTimeout(()=>{bal+=rew;save();updateUI();btn.disabled=1;btn.innerText="Done ✓";msg(`Verified! +${rew} seloAI`)},3000)}
