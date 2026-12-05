@@ -1,3 +1,141 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><body style="background:#0b081d;color:#fff;font-family:sans-serif;text-align:center;padding:12px">  <div style="background:#181336;padding:10px;border-radius:10px;margin-bottom:8px">    🤖 <b>seloAi</b> | 🪙 <b id="b">0.00</b> | <span id="st">⚠️ غير موثق</span>  </div>  <div style="background:#181336;padding:15px;border-radius:12px;margin-bottom:8px">    <small id="lv" style="color:#38bdf8">مستوى 1 (500/يوم)</small>    <h2 id="c" style="color:#a78bfa;direction:ltr;margin:8px 0">+0.000000</h2>    <button onclick="b+=m;l=Date.now();u()" style="width:100%;padding:12px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-weight:bold">⛏️ جمع التعدين</button>  </div>  <button onclick="b+=100;u();this.disabled=1" style="width:100%;padding:9px;margin-bottom:5px;background:#2e265c;color:#fff;border:none;border-radius:8px">📅 تسجيل يومي (+100)</button>  <button onclick="b+=250;u();this.disabled=1" style="width:100%;padding:9px;margin-bottom:5px;background:#2e265c;color:#fff;border:none;border-radius:8px">📢 انضمام للقنوات (+250)</button>  <button onclick="if(prompt('رابط قناتك للترويج:')){b+=300;u();this.disabled=1}" style="width:100%;padding:9px;margin-bottom:5px;background:#2e265c;color:#fff;border:none;border-radius:8px">📣 ترويج قناة/جروب (+300)</button>  <button onclick="navigator.clipboard.writeText('https://t.me');alert('تم نسخ رابط الإحالة! ربح 10%')" style="width:100%;padding:9px;margin-bottom:5px;background:#2e265c;color:#fff;border:none;border-radius:8px">🤝 نسخ رابط الإحالة (10%)</button>  <button onclick="h=116;r=650;lv.innerText='مستوى 2 (650/يوم)';alert('تم ربط STON.fi وفتح مستوى 2!')" style="width:100%;padding:9px;margin-bottom:5px;background:#0284c7;color:#fff;border:none;border-radius:8px">🔗 ربط محفظة STON.fi (116 عملة)</button>  <button onclick="if(!h)return alert('اربط المحفظة');v=1;st.innerText='✅ موثق';alert('تم التوثيق بـ 0.05 TON')" style="width:100%;padding:9px;margin-bottom:5px;background:#0d9488;color:#fff;border:none;border-radius:8px">✅ توثيق الحساب (0.05 TON)</button>  <button onclick="if(!v)return alert('وثّق أولاً');if(b<10000||h<2500)return alert('الشرط: 10,000 رصيد + 2,500 احتفاظ');b-=10000;u();alert('تم السحب!')" style="width:100%;padding:11px;background:#059669;color:#fff;border:none;border-radius:8px;font-weight:bold">💸 سحب 10,000 (شرط احتفاظ 25%)</button><script>let b=0,l=Date.now(),r=500,m=0,h=0,v=0;setInterval(()=>{m=((Date.now()-l)/1000)*(r/86400);c.innerText="+"+m.toFixed(6)},200);function u(){document.getElementById('b').innerText=b.toFixed(2)}</script></body></html>
+
+import os
+import sqlite3
+from datetime import datetime, date
+from telegram import Update
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ContextTypes
+)
+
+BOT_TOKEN = os.environ["BOT_TOKEN"]
+
+db = sqlite3.connect("vanta.db", check_same_thread=False)
+
+db.execute("""
+CREATE TABLE IF NOT EXISTS users (
+    user_id INTEGER PRIMARY KEY,
+    balance REAL DEFAULT 0,
+    referrer INTEGER,
+    last_daily TEXT,
+    wallet TEXT,
+    level INTEGER DEFAULT 1,
+    created_at TEXT
+)
+""")
+
+db.commit()
 
 
+def get_user(user_id):
+    return db.execute(
+        "SELECT * FROM users WHERE user_id=?",
+        (user_id,)
+    ).fetchone()
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+
+    if not get_user(user_id):
+        referrer = None
+
+        if context.args:
+            try:
+                candidate = int(context.args[0])
+                if candidate != user_id and get_user(candidate):
+                    referrer = candidate
+            except ValueError:
+                pass
+
+        db.execute("""
+        INSERT INTO users
+        (user_id, referrer, created_at)
+        VALUES (?, ?, ?)
+        """, (user_id, referrer, datetime.now().isoformat()))
+
+        db.commit()
+
+        if referrer:
+            db.execute("""
+            UPDATE users SET balance = balance + 20
+            WHERE user_id=?
+            """, (referrer,))
+            db.commit()
+
+    user = get_user(user_id)
+
+    await update.message.reply_text(
+        f"🚀 Welcome to VANTA MINING!\n\n"
+        f"💰 Balance: {user[1]} VNT\n"
+        f"⭐ Level: {user[5]}\n\n"
+        f"⛏ Start mining: /mine\n"
+        f"🎁 Daily reward: /daily\n"
+        f"👥 Referrals: /ref\n"
+        f"💎 Wallet: /wallet"
+    )
+
+
+async def daily(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    user = get_user(user_id)
+
+    if not user:
+        await update.message.reply_text("Use /start first.")
+        return
+
+    today = str(date.today())
+
+    if user[3] == today:
+        await update.message.reply_text(
+            "⏳ You already claimed today's reward."
+        )
+        return
+
+    db.execute("""
+    UPDATE users
+    SET balance = balance + 50, last_daily = ?
+    WHERE user_id = ?
+    """, (today, user_id))
+
+    db.commit()
+
+    await update.message.reply_text(
+        "🎁 Daily reward claimed: +50 VNT"
+    )
+
+
+async def referral(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    me = await context.bot.get_me()
+
+    link = f"https://t.me/{me.username}?start={user_id}"
+
+    count = db.execute(
+        "SELECT COUNT(*) FROM users WHERE referrer=?",
+        (user_id,)
+    ).fetchone()[0]
+
+    await update.message.reply_text(
+        f"👥 Your team: {count}\n\n"
+        f"🔗 Your referral link:\n{link}"
+    )
+
+
+async def mine(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = get_user(update.effective_user.id)
+
+    await update.message.reply_text(
+        f"⛏ Your mining balance: {user[1]} VNT"
+    )
+
+
+app = Application.builder().token(BOT_TOKEN).build()
+
+app.add_handler(CommandHandler("start", start))
+app.add_handler(CommandHandler("daily", daily))
+app.add_handler(CommandHandler("ref", referral))
+app.add_handler(CommandHandler("mine", mine))
+
+app.run_polling()
