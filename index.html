@@ -190,9 +190,12 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
 </div>
 
 <script>
-const BOT_USER = "يوزر_البوت_هنا";
-const tg = window.Telegram?.WebApp;
-if (tg) tg.expand();
+const BOT_USER = "VantaMiningAI";
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
 
 const LVLS = [
   {l:1, n:"Trainee I", req:0, th:15, r:500},
@@ -204,69 +207,109 @@ const LVLS = [
 ];
 
 let st = JSON.parse(localStorage.getItem('selo_st')) || { bl: 0, lv: 1, lh: Date.now(), ad: 0, dl: 0, w: false };
-const u = tg?.initDataUnsafe?.user;
-document.getElementById('un').innerText = (u?.first_name || "seloAI") + " Operator";
-document.getElementById('rl').value = `https://t.me{BOT_USER}?start=${u?.id || 1001}`;
+
+const u = (tg && tg.initDataUnsafe) ? tg.initDataUnsafe.user : null;
+const uid = (u && u.id) ? u.id : Math.floor(100000 + Math.random() * 900000);
+const uname = (u && u.first_name) ? u.first_name : "seloAI";
+
+document.getElementById('un').innerText = uname + " Operator";
+document.getElementById('rl').value = "https://t.me" + BOT_USER + "?start=" + uid;
 
 function sv() { localStorage.setItem('selo_st', JSON.stringify(st)); }
-function pop(txt, err = 0) {
+
+function pop(txt, err) {
   const m = document.getElementById('msg');
-  m.innerText = txt; m.style.background = err ? 'var(--red)' : 'var(--grn)'; m.style.display = 'block';
-  clearTimeout(window._mt); window._mt = setTimeout(() => m.style.display = 'none', 2500);
+  m.innerText = txt;
+  m.style.background = err ? 'var(--red)' : 'var(--grn)';
+  m.style.display = 'block';
+  clearTimeout(window._mt);
+  window._mt = setTimeout(function() { m.style.display = 'none'; }, 2500);
 }
+
 function tab(n, el) {
-  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
-  document.querySelectorAll('.dock div').forEach(d => d.classList.remove('on'));
-  document.getElementById('p' + n).classList.add('on'); el.classList.add('on');
+  document.querySelectorAll('.pg').forEach(function(p) { p.classList.remove('on'); });
+  document.querySelectorAll('.dock div').forEach(function(d) { d.classList.remove('on'); });
+  document.getElementById('p' + n).classList.add('on');
+  el.classList.add('on');
   if (n === 3) rLvls();
 }
+
 function rLvls() {
-  document.getElementById('lvls').innerHTML = LVLS.map(x => `
-    <div class="lvl ${st.lv === x.l ? 'act' : ''}" onclick="upLvl(${x.l},${x.req})">
-      <small style="color:var(--acc);font-weight:700">LVL ${x.l} • ${x.req === 0 ? 'Free' : 'Hold ' + (x.req >= 1000 ? (x.req/1000)+'K' : x.req)}</small>
-      <div style="font-size:24px;margin:6px 0">🪐</div>
-      <b style="font-size:13px;display:block">${x.n}</b>
-      <small style="color:var(--gold);font-size:10px">${x.th} TH/s • ${x.r}/d</small>
-    </div>`).join('');
+  let html = "";
+  for (let i = 0; i < LVLS.length; i++) {
+    let x = LVLS[i];
+    let act = (st.lv === x.l) ? "act" : "";
+    let reqTxt = (x.req === 0) ? "Free" : "Hold " + (x.req >= 1000 ? (x.req / 1000) + "K" : x.req);
+    html += '<div class="lvl ' + act + '" onclick="upLvl(' + x.l + ',' + x.req + ')">' +
+            '<small style="color:var(--acc);font-weight:700">LVL ' + x.l + ' • ' + reqTxt + '</small>' +
+            '<div style="font-size:24px;margin:6px 0">🪐</div>' +
+            '<b style="font-size:13px;display:block">' + x.n + '</b>' +
+            '<small style="color:var(--gold);font-size:10px">' + x.th + ' TH/s • ' + x.r + '/d</small>' +
+            '</div>';
+  }
+  document.getElementById('lvls').innerHTML = html;
 }
+
 function upLvl(l, req) {
   if (l <= st.lv) return;
-  if (st.bl < req) return pop(`Need ${req} seloAI balance!`, 1);
-  st.lv = l; sv(); rLvls(); pop(`Upgraded to Level ${l}!`);
+  if (st.bl < req) return pop("Need " + req + " seloAI balance!", 1);
+  st.lv = l; sv(); rLvls(); pop("Upgraded to Level " + l + "!");
 }
+
 function harvest() {
   const cur = LVLS[st.lv - 1];
   const sec = Math.min((Date.now() - st.lh) / 1000, 86400);
   const amt = sec * (cur.r / 86400);
   if (amt < 0.0001) return pop("Tank is empty!", 1);
-  st.bl += amt; st.lh = Date.now(); sv(); pop(`Harvested +${amt.toFixed(4)} seloAI!`);
+  st.bl += amt; st.lh = Date.now(); sv();
+  pop("Harvested +" + amt.toFixed(4) + " seloAI!");
 }
+
 function dly() {
   if (Date.now() - st.dl < 86400000) return pop("Daily already claimed!", 1);
-  st.bl += 100; st.dl = Date.now(); sv(); pop("🎁 Daily Bonus +100 seloAI!");
+  st.bl += 100; st.dl = Date.now(); sv();
+  pop("🎁 Daily Bonus +100 seloAI!");
 }
+
 function adTask() {
   if (st.ad >= 10) return pop("Max 10 ads reached today!", 1);
-  st.ad++; st.bl += 30; sv(); document.getElementById('adc').innerText = st.ad; pop("+30 seloAI from Ad!");
+  st.ad++; st.bl += 30; sv();
+  document.getElementById('adc').innerText = st.ad;
+  pop("+30 seloAI from Ad!");
 }
+
 function tsk(ch, rew, btn) {
-  if (ch && tg) tg.openTelegramLink(`https://t.me{ch}`);
-  btn.disabled = true; btn.innerText = "Done"; st.bl += rew; sv(); pop(`+${rew} seloAI Rewarded!`);
+  if (ch && tg) tg.openTelegramLink("https://t.me" + ch);
+  btn.disabled = true; btn.innerText = "Done";
+  st.bl += rew; sv();
+  pop("+" + rew + " seloAI Rewarded!");
 }
+
 function prm() {
   const v = document.getElementById('pl').value;
-  if (!v.includes('t.me')) return pop("Invalid Telegram link!", 1);
-  st.bl += 300; document.getElementById('pl').value = ""; sv(); pop("+300 seloAI for Promo Link!");
+  if (v.indexOf('t.me') === -1) return pop("Invalid Telegram link!", 1);
+  st.bl += 300; document.getElementById('pl').value = ""; sv();
+  pop("+300 seloAI for Promo Link!");
 }
-function cpy() { navigator.clipboard.writeText(document.getElementById('rl').value); pop("Referral link copied!"); }
+
+function cpy() {
+  navigator.clipboard.writeText(document.getElementById('rl').value);
+  pop("Referral link copied!");
+}
+
 function shr() {
   const link = document.getElementById('rl').value;
-  if (tg) tg.openTelegramLink(`https://t.me{encodeURIComponent(link)}&text=${encodeURIComponent('Join seloAI Pro Mining!')}`);
+  if (tg) tg.openTelegramLink("https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Join VANTA Mining & earn seloAI!"));
 }
+
 function wlt() {
-  st.w = true; sv(); document.getElementById('vs').innerHTML = "● Verified Node"; document.getElementById('vs').style.color = "var(--grn)"; pop("TON Wallet Connected!");
+  st.w = true; sv();
+  document.getElementById('vs').innerHTML = "● Verified Node";
+  document.getElementById('vs').style.color = "var(--grn)";
+  pop("TON Wallet Connected!");
 }
-setInterval(() => {
+
+setInterval(function() {
   const cur = LVLS[st.lv - 1];
   const sec = Math.min((Date.now() - st.lh) / 1000, 86400);
   const m = sec * (cur.r / 86400);
@@ -274,18 +317,27 @@ setInterval(() => {
   document.getElementById('bl').innerText = st.bl.toFixed(2);
   document.getElementById('vbl').innerText = st.bl.toFixed(2) + " seloAI";
   document.getElementById('rt').innerText = cur.r;
-  document.getElementById('lv').innerText = `LVL ${cur.l} • ${cur.th} TH/s`;
-  document.getElementById('rk').innerText = `Level ${cur.l}`;
+  document.getElementById('lv').innerText = "LVL " + cur.l + " • " + cur.th + " TH/s";
+  document.getElementById('rk').innerText = "Level " + cur.l;
   document.getElementById('hd').innerText = Math.floor(st.bl);
   document.getElementById('adc').innerText = st.ad;
-  if (st.w) { document.getElementById('vs').innerHTML = "● Verified Node"; document.getElementById('vs').style.color = "var(--grn)"; }
+  if (st.w) {
+    document.getElementById('vs').innerHTML = "● Verified Node";
+    document.getElementById('vs').style.color = "var(--grn)";
+  }
   const pct = Math.min((sec / 86400) * 100, 100);
   document.getElementById('pct').innerText = pct.toFixed(1) + "%";
   document.getElementById('fl').style.width = Math.max(pct, 5) + "%";
   const rem = Math.max(86400 - Math.floor(sec), 0);
-  document.getElementById('tmr').innerText = `● ${String(Math.floor(rem/3600)).padStart(2,'0')}:${String(Math.floor((rem%3600)/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`;
+  const hh = String(Math.floor(rem / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
+  const ss = String(rem % 60).padStart(2, '0');
+  document.getElementById('tmr').innerText = "● " + hh + ":" + mm + ":" + ss;
 }, 500);
+
 rLvls();
 </script>
 </body>
 </html>
+  
+  
