@@ -102,3 +102,8 @@ function tsk(u,w,btn){tg.openTelegramLink(u);setTimeout(()=>{b+=w;sv();ui();btn.
 function prm(){const l=document.getElementById('pl').value;if(!l.includes('t.me/'))return pop("Invalid Telegram link!",1);b+=300;sv();ui();document.getElementById('pl').value='';pop("Submitted! +300 seloAI")}
 function cpy(){navigator.clipboard.writeText(document.getElementById('rl').value);pop("Invite link copied!")}
 function svW(){const w=document.getElementById('uw').value.trim();if(w.length<20)return pop("Invalid TON address!",1);h=116;r=650;sv();ui();document.getElementById('wb').innerText="✅ Connected";pop("Upgraded to Tier 2 (650/day)!");}
+function vfy(){if(h===0)return pop("Connect wallet first!",1);tg.openLink(`ton://transfer/${ADMIN}?amount=50000000&text=seloAI`);setTimeout(()=>{v=true;sv();ui();pop("Node Verified!")},4000);}
+function wdr(){if(!v)return pop("Verify node with 0.05 TON first!",1);if(b<10000)return pop("Need 10,000 seloAI minimum!",1);if(h<2500)return pop("Hold 2,500 seloAI (25%) in wallet!",1);b-=10000;sv();ui();pop("Payout request sent!");}
+</script>
+</body>
+</html>
