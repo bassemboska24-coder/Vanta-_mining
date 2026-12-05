@@ -1,8 +1,3 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>seloAI Pro</title>
 <script src="https://telegram.org"></script>
 <style>
@@ -59,7 +54,19 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
   <div class="bar"><div class="fill" id="fl"></div></div>
   <button class="btn" onclick="harvest()">⚡ HARVEST 24H MINING</button>
 </div>
-<div class="lvl act"><small style="color:var(--acc)">LVL 1 • Free</small><div style="font-size:20px;margin:4px 0">🪐</div><b>Trainee I</b><div style="font-size:11px;color:var(--gold)">15 TH/s • 500/d</div></div>
+
+<div id="p2" class="pg">
+  <div class="card row"><div><b>🎬 Watch Video Ads</b><br><small style="color:var(--gold)">+30 seloAI • <span id="adc">0</span>/10</small></div><button class="sbtn" onclick="adTask()">Watch</button></div>
+  <div class="card row"><div><b>🆔 Add Bot Tag to Name</b><br><small style="color:var(--gold)">+50 seloAI</small></div><button class="sbtn" onclick="tsk('',50,this)">Verify</button></div>
+  <div class="card row"><div><b>📸 Share in Story</b><br><small style="color:var(--gold)">+50 seloAI</small></div><button class="sbtn" onclick="tsk('',50,this)">Share</button></div>
+  <div class="card row"><div><b>📡 Official Channel</b><br><small style="color:var(--gold)">+250 (@f_6ua)</small></div><button class="sbtn" onclick="tsk('https://t.me)">Join</button></div>
+  <div class="card row"><div><b>💬 Community Chat</b><br><small style="color:var(--gold)">+250 (@fjdzcb)</small></div><button class="sbtn" onclick="tsk('https://t.me)">Join</button></div>
+  <div class="card"><b>📢 Promote Link (+300)</b><input id="pl" placeholder="https://t.me..."><button class="btn" style="padding:10px;font-size:12px" onclick="prm()">Submit Link</button></div>
+</div>
+
+<div id="p3" class="pg">
+  <div class="g2">
+    <div class="lvl act"><small style="color:var(--acc)">LVL 1 • Free</small><div style="font-size:20px;margin:4px 0">🪐</div><b>Trainee I</b><div style="font-size:11px;color:var(--gold)">15 TH/s • 500/d</div></div>
     <div class="lvl"><small style="color:var(--acc)">LVL 2 • Hold 116</small><div style="font-size:20px;margin:4px 0">🪐</div><b>Trainee II</b><div style="font-size:11px;color:var(--gold)">20 TH/s • 600/d</div></div>
     <div class="lvl"><small style="color:var(--acc)">LVL 3 • Hold 1.2K</small><div style="font-size:20px;margin:4px 0">🚀</div><b>Pilot I</b><div style="font-size:11px;color:var(--gold)">25 TH/s • 700/d</div></div>
     <div class="lvl"><small style="color:var(--acc)">LVL 4 • Hold 2.5K</small><div style="font-size:20px;margin:4px 0">🚀</div><b>Pilot II</b><div style="font-size:11px;color:var(--gold)">30 TH/s • 850/d</div></div>
@@ -70,9 +77,8 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
     <div class="lvl"><small style="color:var(--acc)">LVL 9 • Hold 50K</small><div style="font-size:20px;margin:4px 0">💎</div><b>Master Node</b><div style="font-size:11px;color:var(--gold)">90 TH/s • 2500/d</div></div>
     <div class="lvl"><small style="color:var(--acc)">LVL 10 • Hold 100K</small><div style="font-size:20px;margin:4px 0">👑</div><b>seloAI Whale</b><div style="font-size:11px;color:var(--gold)">100 TH/s • 3000/d</div></div>
   </div>
-</div>
-
-<div id="p4" class="pg">
+                                                                                                          </div>
+                                                                                                          <div id="p4" class="pg">
   <div class="card" style="text-align:center">
     <b>Invite Friends & Earn 10% Lifetime</b>
     <input id="rl" readonly value="https://t.me">
@@ -91,11 +97,6 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
       <button class="sbtn" onclick="pop('Need 100 LVL2 friends!',1)">100 Friends (+5K)</button>
     </div>
   </div>
-  <div class="card" style="font-size:12px"><b style="display:block;margin-bottom:6px">👥 Invited Friends</b>
-    <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>AMR (LVL 3)</span><span class="tag" style="background:rgba(16,185,129,.2);color:var(--grn)">+20.27</span></div>
-    <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>Donia (LVL 4)</span><span class="tag" style="background:rgba(16,185,129,.2);color:var(--grn)">+36.23</span></div>
-    <div class="row" style="padding-top:5px"><span>Shady (LVL 1)</span><span class="tag" style="background:rgba(245,158,11,.2);color:var(--gold)">Pending</span></div>
-  </div>
 </div>
 
 <div id="p5" class="pg">
@@ -111,11 +112,6 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
     <div class="row" style="color:#94a3b8;margin:4px 0"><span>STON.fi Hold (25%):</span><b style="color:var(--gold)">2,500 seloAI</b></div>
     <div class="row" style="color:var(--acc);margin:6px 0"><span>Net Payout:</span><b>9,500 seloAI</b></div>
     <button class="btn" style="background:var(--grn);color:#fff" onclick="wdr()">Request Withdrawal</button>
-  </div>
-  <div class="card" style="font-size:11px"><b style="font-size:12px;display:block;margin-bottom:6px">📜 Recent Payouts</b>
-    <div class="row" style="padding:4px 0"><span>C***Z</span><b style="color:var(--grn)">+500 Paid ✓</b></div>
-    <div class="row" style="padding:4px 0"><span>C***7</span><b style="color:var(--grn)">+1,000 Paid ✓</b></div>
-    <button class="sbtn" style="width:100%;margin-top:8px" onclick="tg.openTelegramLink('https://t.me')">📢 Payout Proofs</button>
   </div>
 </div>
 
@@ -133,7 +129,9 @@ const ADMIN="UQAriHYflBg8odZ9zDsc2HF21-pboYzRD9wBycmnHtA_Pg5u";
 const usr=tg.initDataUnsafe?.user;
 if(usr){document.getElementById('un').innerText=usr.first_name;document.getElementById('rl').value="https://t.me"+usr.id;}
 else{document.getElementById('rl').value="https://t.me";}
-let b=parseFloat(localStorage.getItem('x_b'))||0,t=parseInt(localStorage.getItem('x_t'))||Date.now(),r=parseInt(localStorage.getItem('x_r'))||500,h=parseInt(localStorage.getItem('x_h'))||0,v=localStorage.getItem('x_v')==='1',ads=parseInt(localStorage.getItem('x_ad'))||0,y=0;
+let b=parseFloat(localStorage.getItem('z_b'))||0,t=parseInt(localStorage.getItem('z_t'));
+if(!t||isNaN(t)){t=Date.now();localStorage.setItem('z_t',t);}
+let r=parseInt(localStorage.getItem('z_r'))||500,h=parseInt(localStorage.getItem('z_h'))||0,v=localStorage.getItem('z_v')==='1',ads=parseInt(localStorage.getItem('z_ad'))||0,y=0;
 ui();
 setInterval(()=>{
   let el=Math.min((Date.now()-t)/1000,86400);
@@ -147,7 +145,7 @@ setInterval(()=>{
 },100);
 function pop(s,e=0){const x=document.getElementById('msg');x.innerText=s;x.style.background=e?'#ef4444':'#10b981';x.style.display='block';setTimeout(()=>x.style.display='none',2800)}
 function nav(id,el){document.querySelectorAll('.pg,.dock div').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');el.classList.add('on')}
-function sv(){localStorage.setItem('x_b',b);localStorage.setItem('x_t',t);localStorage.setItem('x_r',r);localStorage.setItem('x_h',h);localStorage.setItem('x_v',v?'1':'0');localStorage.setItem('x_ad',ads)}
+function sv(){localStorage.setItem('z_b',b);localStorage.setItem('z_t',t);localStorage.setItem('z_r',r);localStorage.setItem('z_h',h);localStorage.setItem('z_v',v?'1':'0');localStorage.setItem('z_ad',ads)}
 function ui(){document.getElementById('bl').innerText=b.toFixed(2);document.getElementById('rt').innerText=r;document.getElementById('hd').innerText=h;document.getElementById('adc').innerText=ads;if(h>=116){document.getElementById('lv').innerText="LVL 2 • 20 TH/s";document.getElementById('rk').innerText="Level 2";}if(v){document.getElementById('vs').innerText="● Verified Node";document.getElementById('vs').style.color="#10b981";document.getElementById('wtag').innerText="Verified ✓";document.getElementById('wtag').style.color="#10b981";}}
 function harvest(){if(y>0.00001){b+=y;t=Date.now();sv();ui();pop("Harvested +"+y.toFixed(5)+" seloAI!")}}
 function dly(){b+=100;sv();ui();pop("+100 seloAI Daily Gift!")}
@@ -161,4 +159,4 @@ function vfy(){if(h===0)return pop("Connect wallet first!",1);tg.openLink("ton:/
 function wdr(){if(!v)return pop("Verify with 0.05 TON first!",1);if(b<10000)return pop("Min 10,000 seloAI!",1);if(h<2500)return pop("Hold 2,500 seloAI in STON.fi!",1);b-=10000;sv();ui();pop("Payout requested!");}
 </script>
 </body>
-</html>
+    </html>
