@@ -172,7 +172,7 @@ function openTg(path){if(tg)tg.openTelegramLink(BASE+path);else window.open(BASE
 function harvest(){if(y>0.00001){b+=y;t=Date.now();sv();ui();pop("Harvested +"+y.toFixed(5)+" seloAI!")}}
 function dly(){b+=100;sv();ui();pop("+100 seloAI Daily Gift!")}
 function adTask(){if(ads>=10)return pop("Limit 10/10 reached!",1);ads++;b+=30;sv();ui();pop("+30 seloAI!")}
-  Done ✓";pop("+"+w+" seloAI!")},2000)}
+                                           
 function prm(){const l=document.getElementById('pl').value;if(l.length<5)return pop("Enter valid link!",1);b+=300;sv();ui();document.getElementById('pl').value='';pop("+300 seloAI!")}
 function cpy(){navigator.clipboard.writeText(document.getElementById('rl').value);pop("Copied!")}
 function shr(){openTg("share/url?url="+encodeURIComponent(document.getElementById('rl').value)+"&text=Mine%20seloAI!");}
