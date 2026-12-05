@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -15,7 +15,7 @@ body{background:radial-gradient(circle at top,#221456 0%,var(--bg) 75%);color:#f
 .card{background:var(--card);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:18px;margin-bottom:12px}
 .orb{width:100px;height:100px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--p),#2e1065);box-shadow:0 0 40px rgba(139,92,246,0.55);animation:pulse 3s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.cnt{font-size:34px;font-weight:800;direction:ltr;margin:6px 0;text-shadow:0 0 15px rgba(139,92,246,0.7)}
+.cnt{font-size:34px;font-weight:800;margin:6px 0;text-shadow:0 0 15px rgba(139,92,246,0.7)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .box{background:var(--card);border:1px solid rgba(255,255,255,0.07);padding:12px;border-radius:14px;text-align:center}
 .btn{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--p),#6d28d9);color:#fff;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 4px 18px rgba(139,92,246,0.45)}
@@ -40,83 +40,83 @@ input{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,2
   <div style="display:flex;align-items:center;gap:10px">
     <div class="av" id="av">S</div>
     <div>
-      <div id="uname" style="font-weight:bold;font-size:14px">مُعدّن seloAI</div>
-      <div id="vstat" style="font-size:11px;color:var(--gold)">⚠️ غير موثق</div>
+      <div id="uname" style="font-weight:bold;font-size:14px">seloAI Miner</div>
+      <div id="vstat" style="font-size:11px;color:var(--gold)">⚠️ Unverified</div>
     </div>
   </div>
   <div class="bal">🪙 <span id="bal">0.00</span> seloAI</div>
 </div>
 
-<!-- 1. التعدين -->
+<!-- 1. Mining -->
 <div id="t1" class="tab on">
   <div class="card" style="text-align:center">
     <div class="orb"></div>
-    <div style="font-size:12px;color:#a1a1aa">التعدين السحابي المباشر</div>
+    <div style="font-size:12px;color:#a1a1aa">Live Cloud Mining</div>
     <div class="cnt" id="cnt">+0.000000</div>
-    <div id="lvl" style="font-size:12px;color:var(--cyan);font-weight:bold">المستوى 1 (الأساسي)</div>
+    <div id="lvl" style="font-size:12px;color:var(--cyan);font-weight:bold">Level 1 (Basic)</div>
   </div>
   <div class="grid">
-    <div class="box"><small style="color:#a1a1aa">سرعة التعدين</small><div style="font-weight:bold;color:var(--gold);margin-top:4px">⚡ <span id="rate">500</span> / يوم</div></div>
-    <div class="box"><small style="color:#a1a1aa">رصيد STON.fi</small><div style="font-weight:bold;color:var(--cyan);margin-top:4px">💎 <span id="held">0</span> عملة</div></div>
+    <div class="box"><small style="color:#a1a1aa">Mining Speed</small><div style="font-weight:bold;color:var(--gold);margin-top:4px">⚡ <span id="rate">500</span> / day</div></div>
+    <div class="box"><small style="color:#a1a1aa">STON.fi Holding</small><div style="font-weight:bold;color:var(--cyan);margin-top:4px">💎 <span id="held">0</span> seloAI</div></div>
   </div>
-  <button class="btn" onclick="claim()">⛏️ اجمع التعدين الآن</button>
+  <button class="btn" onclick="claim()">⛏️ Claim Mined Coins</button>
 
-  <div style="font-size:14px;font-weight:bold;margin:16px 0 8px">🚀 مستويات التعدين (حسب الاحتفاظ)</div>
-  <div class="card row" style="padding:12px"><div><b>المستوى 1</b><br><small style="color:#a1a1aa">مجاني للجميع</small></div><b style="color:var(--gold)">500 / يوم</b></div>
-  <div class="card row" style="padding:12px;border-color:var(--p)"><div><b>المستوى 2 (STON.fi)</b><br><small style="color:#a1a1aa">احتفاظ 116 seloAI بالمحفظة</small></div><b style="color:var(--g)">650 / يوم</b></div>
+  <div style="font-size:14px;font-weight:bold;margin:16px 0 8px">🚀 Mining Levels (Based on Holding)</div>
+  <div class="card row" style="padding:12px"><div><b>Level 1</b><br><small style="color:#a1a1aa">Free for everyone</small></div><b style="color:var(--gold)">500 / day</b></div>
+  <div class="card row" style="padding:12px;border-color:var(--p)"><div><b>Level 2 (STON.fi Pro)</b><br><small style="color:#a1a1aa">Hold 116 seloAI in wallet</small></div><b style="color:var(--g)">650 / day</b></div>
 </div>
 
-<!-- 2. المهام والترويج -->
+<!-- 2. Tasks & Promo -->
 <div id="t2" class="tab">
-  <div class="card row"><div><b>📅 تسجيل الدخول اليومي</b><br><small style="color:var(--gold)">+100 seloAI كل 24 ساعة</small></div><button class="btn-s" id="dbtn" onclick="daily()">استلام</button></div>
-  <div class="card row"><div><b>📢 قناة BOOT & CRYPTO</b><br><small style="color:var(--gold)">+250 seloAI</small></div><button class="btn-s" onclick="joinTask('https://t.me)">انضمام</button></div>
-  <div class="card row"><div><b>💬 دردشة BOoT & CRYPTO</b><br><small style="color:var(--gold)">+250 seloAI</small></div><button class="btn-s" onclick="joinTask('https://t.me)">انضمام</button></div>
+  <div class="card row"><div><b>📅 Daily Check-in</b><br><small style="color:var(--gold)">+100 seloAI every 24h</small></div><button class="btn-s" id="dbtn" onclick="daily()">Claim</button></div>
+  <div class="card row"><div><b>📢 Official Channel</b><br><small style="color:var(--gold)">+250 seloAI</small></div><button class="btn-s" onclick="joinTask('https://t.me)">Join</button></div>
+  <div class="card row"><div><b>💬 Community Chat</b><br><small style="color:var(--gold)">+250 seloAI</small></div><button class="btn-s" onclick="joinTask('https://t.me)">Join</button></div>
 
   <div class="card">
-    <b>📣 روّج لقناتك أو جروبك واكسب +300 seloAI</b>
-    <input id="plink" placeholder="ضع رابط قناتك أو جروبك (https://t.me...)">
-    <button class="btn" style="padding:12px" onclick="promo()">إرسال الرابط والحصول على المكافأة</button>
+    <b>📣 Promote Your Channel/Group (+300 seloAI)</b>
+    <input id="plink" placeholder="Enter Telegram link (https://t.me...)">
+    <button class="btn" style="padding:12px" onclick="promo()">Submit Link & Get Reward</button>
   </div>
 </div>
 
-<!-- 3. الأصدقاء -->
+<!-- 3. Friends -->
 <div id="t3" class="tab">
   <div class="card" style="text-align:center">
     <div style="font-size:38px;margin-bottom:6px">🤝</div>
-    <b>ادعُ أصدقاءك واربح 10% من تعدينهم!</b>
-    <p style="font-size:12px;color:#a1a1aa">احصل على 200 seloAI فورية + 10% من أرباح كل صديق مستمرة.</p>
+    <b>Invite Friends & Earn 10% Lifetime!</b>
+    <p style="font-size:12px;color:#a1a1aa">Get 200 seloAI instantly + 10% of every friend's mining earnings.</p>
     <input id="rlink" readonly value="https://t.me">
-    <button class="btn" onclick="copyRef()">📋 نسخ رابط الإحالة الخاص بك</button>
+    <button class="btn" onclick="copyRef()">📋 Copy Referral Link</button>
   </div>
 </div>
 
-<!-- 4. المحفظة والسحب -->
+<!-- 4. Wallet & Withdraw -->
 <div id="t4" class="tab">
   <div class="card">
-    <b>1. ربط محفظة TON (Tonkeeper)</b>
-    <p style="font-size:12px;color:#a1a1aa">مطلوب لفحص رصيدك على STON.fi واستلام السحوبات.</p>
-    <input id="uwallet" placeholder="الصق عنوان محفظتك TON هنا (UQ...)">
-    <button class="btn-s" style="width:100%;padding:11px" id="wbtn" onclick="saveWallet()">🔗 حفظ وربط المحفظة</button>
+    <b>1. Connect TON Wallet (Tonkeeper)</b>
+    <p style="font-size:12px;color:#a1a1aa">Required to verify STON.fi balance and receive payouts.</p>
+    <input id="uwallet" placeholder="Paste your TON wallet address (UQ...)">
+    <button class="btn-s" style="width:100%;padding:11px" id="wbtn" onclick="saveWallet()">🔗 Save & Connect Wallet</button>
   </div>
 
   <div class="card">
-    <b>2. توثيق الحساب (0.05 TON)</b>
-    <p style="font-size:12px;color:#a1a1aa">أرسل 0.05 TON لتفعيل السحب وحماية الشبكة من البوتات الوهمية.</p>
-    <button class="btn" onclick="payVerify()">✅ دفع 0.05 TON عبر Tonkeeper وتوثيق</button>
+    <b>2. Account Verification (0.05 TON)</b>
+    <p style="font-size:12px;color:#a1a1aa">Pay 0.05 TON network fee to unlock withdrawals and prevent bots.</p>
+    <button class="btn" onclick="payVerify()">✅ Pay 0.05 TON via Tonkeeper & Verify</button>
   </div>
 
   <div class="card">
-    <b>3. سحب الأرباح</b>
-    <p style="font-size:12px;color:var(--gold)">• الحد الأدنى: 10,000 seloAI<br>• شرط السحب: احتفاظ 25% (2,500 seloAI) في محفظتك على STON.fi</p>
-    <button class="btn" style="background:linear-gradient(90deg,#10b981,#059669)" onclick="withdraw()">💸 طلب سحب 10,000 seloAI</button>
+    <b>3. Withdraw Earnings</b>
+    <p style="font-size:12px;color:var(--gold)">• Minimum Withdraw: 10,000 seloAI<br>• Holding Rule: Must hold 25% (2,500 seloAI) in STON.fi wallet</p>
+    <button class="btn" style="background:linear-gradient(90deg,#10b981,#059669)" onclick="withdraw()">💸 Withdraw 10,000 seloAI</button>
   </div>
 </div>
 
 <div class="nav">
-  <div class="on" onclick="go('t1',this)"><span>⛏️</span>التعدين</div>
-  <div onclick="go('t2',this)"><span>📋</span>المهام</div>
-  <div onclick="go('t3',this)"><span>👥</span>الأصدقاء</div>
-  <div onclick="go('t4',this)"><span>👛</span>المحفظة</div>
+  <div class="on" onclick="go('t1',this)"><span>⛏️</span>Mine</div>
+  <div onclick="go('t2',this)"><span>📋</span>Tasks</div>
+  <div onclick="go('t3',this)"><span>👥</span>Friends</div>
+  <div onclick="go('t4',this)"><span>👛</span>Wallet</div>
 </div>
 
 <script>
@@ -146,39 +146,9 @@ function updateUI(){
   document.getElementById('bal').innerText=bal.toFixed(2);
   document.getElementById('rate').innerText=rate;
   document.getElementById('held').innerText=held;
-  if(held>=116)document.getElementById('lvl').innerText="المستوى 2 (محترف STON.fi) ⭐";
-  if(ver)document.getElementById('vstat').innerText="✅ حساب موثق";
+  if(held>=116)document.getElementById('lvl').innerText="Level 2 (STON.fi Pro) ⭐";
+  if(ver)document.getElementById('vstat').innerText="✅ Verified";
 }
-function claim(){if(m>0.0001){bal+=m;last=Date.now();save();updateUI();msg(`تم جمع ${m.toFixed(4)} seloAI!`)}}
-function daily(){bal+=100;save();updateUI();document.getElementById('dbtn').disabled=1;document.getElementById('dbtn').innerText="تم ✓";msg("تم إضافة 100 seloAI!")}
-function joinTask(url,rew,btn){tg.openTelegramLink(url);setTimeout(()=>{bal+=rew;save();updateUI();btn.disabled=1;btn.innerText="مكتمل ✓";msg(`تم التحقق! +${rew} seloAI`)},3000)}
-يُرجى استخدام الرمز البرمجي بحذر.
-function promo(){const v=document.getElementById('plink').value;if(!v.includes('t.me/'))return msg("أدخل رابط تيليجرام صحيح!",1);bal+=300;save();updateUI();document.getElementById('plink').value='';msg("تم إرسال رابطك +300 seloAI!")}
-function copyRef(){navigator.clipboard.writeText(document.getElementById('rlink').value);msg("تم نسخ رابط الإحالة!")}
-function saveWallet(){
-const w=document.getElementById('uwallet').value.trim();
-if(w.length<20)return msg("أدخل عنوان محفظة TON صحيح!",1);
-held=116;rate=650;save();updateUI();
-document.getElementById('wbtn').innerText="✅ المحفظة مربوطة";
-msg("تم ربط المحفظة وترقيتك للمستوى 2 (650/يوم)!");
-}
-function payVerify(){
-if(held===0)return msg("احفظ عنوان محفظتك أولاً!",1);
-const tonUrl=ton://transfer/${ADMIN_WALLET}?amount=50000000&text=seloAI_Verify;
-tg.openLink(tonUrl);
-setTimeout(()=>{ver=true;save();updateUI();msg("تم إرسال طلب التوثيق عبر Tonkeeper!")},4000);
-}
-function withdraw(){
-if(!ver)return msg("يجب توثيق الحساب بـ 0.05 TON أولاً!",1);
-if(bal<10000)return msg("الحد الأدنى للسحب 10,000 seloAI!",1);
-if(held<2500)return msg("شرط السحب: احتفاظ بـ 2,500 seloAI (25%) بالمحفظة!",1);
-bal-=10000;save();updateUI();msg("تم إرسال طلب السحب بنجاح!");
-}
-
-
-
-**تذكير سريع:** بعد اللصق في ملف `index.html` على GitHub، تأكد بالعين أن أول سطر يبدأ بـ `<!DOCTYPE html>`، ثم اضغط **`Commit changes`**.
-
-<FollowUp>
-الصق الكود واحفظه الآن، ثم افتح التطبيق في تيليجرام وأخبرني عندما يبدأ العدّاد في الحركة وتعمل جميع الأقسام!
-</FollowUp>
+function claim(){if(m>0.0001){bal+=m;last=Date.now();save();updateUI();msg(`Claimed ${m.toFixed(4)} seloAI!`)}}
+function daily(){bal+=100;save();updateUI();document.getElementById('dbtn').disabled=1;document.getElementById('dbtn').innerText="Claimed ✓";msg("Added 100 seloAI!")}
+function joinTask(url,rew,btn){tg.openTelegramLink(url);setTimeout(()=>{bal+=rew;save();updateUI();btn.disabled=1;btn.innerText="Done ✓";msg(`Verified! +${rew} seloAI`)},3000)}
