@@ -67,78 +67,9 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
   <div class="card row"><div><b>📡 Official Channel</b><br><small style="color:var(--gold)">+250 (@f_6ua)</small></div><button class="sbtn" onclick="tsk('f_6ua',250,this)">Join</button></div>
   <div class="card row"><div><b>💬 Community Chat</b><br><small style="color:var(--gold)">+250 (@fjdzcb)</small></div><button class="sbtn" onclick="tsk('fjdzcb',250,this)">Join</button></div>
   <div class="card"><b>📢 Promote Link (+300)</b><input id="pl" placeholder="Paste channel link"><button class="btn" style="padding:10px;font-size:12px" onclick="prm()">Submit Link</button></div>
-                                                                                                                         </div>
-                                                                            <!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>seloAI Pro</title>
-<script src="https://telegram.org"></script>
-<style>
-:root{--bg:#040711;--card:#0b1120;--acc:#00f2fe;--acc2:#4facfe;--gold:#fbbf24;--grn:#10b981;--red:#ef4444}
-*{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at 50% 0%,#0f2942 0%,var(--bg) 70%);color:#f8fafc;margin:0;padding:12px 12px 86px;min-height:100vh}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,23,42,.85);border:1px solid rgba(0,242,254,.25);border-radius:16px;margin-bottom:14px}
-.badge{background:rgba(0,242,254,.15);border:1px solid var(--acc);padding:6px 12px;border-radius:12px;font-weight:800;color:var(--acc);font-size:13px}
-.core{position:relative;width:170px;height:170px;margin:4px auto 14px;display:flex;align-items:center;justify-content:center}
-.r1{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(0,242,254,.45);animation:sp 14s linear infinite}
-.r2{position:absolute;inset:12px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-bottom-color:var(--gold);animation:spR 6s linear infinite}
-.cin{width:126px;height:126px;border-radius:50%;background:radial-gradient(circle,#132a46,#060b19);box-shadow:0 0 25px rgba(0,242,254,.3),inset 0 0 16px rgba(0,242,254,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
-.gift{position:absolute;right:-16px;bottom:4px;background:rgba(0,242,254,.18);border:1px solid var(--acc);border-radius:12px;padding:6px 9px;text-align:center;font-size:10px;font-weight:700;color:var(--acc);cursor:pointer;z-index:5}
-@keyframes sp{100%{transform:rotate(360deg)}}@keyframes spR{100%{transform:rotate(-360deg)}}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.st{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
-.bar{height:7px;background:#1e293b;border-radius:10px;overflow:hidden;margin:6px 0 12px}
-.fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));width:5%;transition:.3s}
-.btn{width:100%;padding:14px;border:none;border-radius:15px;background:linear-gradient(90deg,var(--acc2),var(--acc));color:#040711;font-weight:900;font-size:14px;cursor:pointer}
-.card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sbtn{background:rgba(0,242,254,.12);border:1px solid var(--acc);color:var(--acc);padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
-.sbtn:disabled{opacity:.4;border-color:#64748b;color:#64748b}
-.lvl{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px;text-align:center;cursor:pointer}
-.lvl.act{border-color:var(--acc);box-shadow:0 0 12px rgba(0,242,254,.2)}
-input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254,.25);background:#050914;color:#fff;margin:8px 0;outline:none;font-size:12px}
-.pg{display:none}.pg.on{display:block}
-.dock{position:fixed;bottom:10px;left:10px;right:10px;background:rgba(11,17,32,.97);border:1px solid rgba(0,242,254,.25);border-radius:18px;display:flex;padding:6px;z-index:99}
-.dock div{flex:1;text-align:center;font-size:10px;color:#64748b;padding:4px 0;border-radius:10px;cursor:pointer}
-.dock div.on{background:rgba(0,242,254,.15);color:var(--acc);font-weight:700}
-.dock i{display:block;font-style:normal;font-size:17px;margin-bottom:2px}
-.msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--grn);color:#fff;padding:9px 16px;border-radius:12px;font-size:12px;font-weight:700;display:none;z-index:999}
-.tag{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700}
-</style>
-</head>
-<body>
-<div id="msg" class="msg"></div>
-<div class="hdr">
-  <div><div id="un" style="font-weight:800;font-size:14px">seloAI Operator</div><div id="vs" style="font-size:11px;color:var(--gold)">● Unverified Node</div></div>
-  <div class="badge">⚡ <span id="bl">0.00</span></div>
 </div>
 
-<div id="p1" class="pg on">
-  <div class="core"><div class="r1"></div><div class="r2"></div>
-    <div class="cin"><small style="font-size:9px;color:var(--acc)">24H TANK</small><div id="cn" style="font-size:20px;font-weight:900;margin:2px 0">+0.000000</div><small id="lv" style="font-size:10px;color:var(--gold)">LVL 1 • 15 TH/s</small></div>
-    <div class="gift" onclick="dly()">🎁<br>Daily</div>
-  </div>
-  <div class="g2">
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Speed</small><b style="color:var(--gold)"><span id="rt">500</span>/d</b><div id="tmr" style="font-size:10px;color:var(--grn)">● 23:59:59</div></div>
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Rank</small><b style="color:var(--acc)" id="rk">Level 1</b><div style="font-size:10px;color:#94a3b8">Hold: <span id="hd">0</span></div></div>
-  </div>
-  <div class="row" style="font-size:11px;color:#94a3b8"><span>Tank: <b id="pct" style="color:var(--acc)">0%</b></span><span>Halving: 24.8M</span></div>
-  <div class="bar"><div class="fill" id="fl"></div></div>
-  <button class="btn" onclick="harvest()">⚡ HARVEST 24H MINING</button>
-</div>
-
-<div id="p2" class="pg">
-  <div class="card row"><div><b>🎬 Watch Video Ads</b><br><small style="color:var(--gold)">+30 seloAI • <span id="adc">0</span>/10</small></div><button class="sbtn" onclick="adTask()">Watch</button></div>
-  <div class="card row"><div><b>🆔 Add Bot Tag to Name</b><br><small style="color:var(--gold)">+50 seloAI</small></div><button class="sbtn" onclick="tsk('',50,this)">Verify</button></div>
-  <div class="card row"><div><b>📸 Share in Story</b><br><small style="color:var(--gold)">+50 seloAI</small></div><button class="sbtn" onclick="tsk('',50,this)">Share</button></div>
-  <div class="card row"><div><b>📡 Official Channel</b><br><small style="color:var(--gold)">+250 (@f_6ua)</small></div><button class="sbtn" onclick="tsk('f_6ua',250,this)">Join</button></div>
-  <div class="card row"><div><b>💬 Community Chat</b><br><small style="color:var(--gold)">+250 (@fjdzcb)</small></div><button class="sbtn" onclick="tsk('fjdzcb',250,this)">Join</button></div>
-  <div class="card"><b>📢 Promote Link (+300)</b><input id="pl" placeholder="Paste channel link"><button class="btn" style="padding:10px;font-size:12px" onclick="prm()">Submit Link</button></div>
-    </div>
-    <div id="p3" class="pg"><div class="g2" id="lvls"></div></div>
+<div id="p3" class="pg"><div class="g2" id="lvls"></div></div>
 
 <div id="p4" class="pg">
   <div class="card" style="text-align:center">
@@ -187,15 +118,10 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
   <div onclick="tab(3,this)"><i>🚀</i>Speed</div>
   <div onclick="tab(4,this)"><i>👥</i>Friends</div>
   <div onclick="tab(5,this)"><i>👛</i>Vault</div>
-</div>
-
-<script>
+                      <script>
 const BOT_USER = "VantaMiningAI";
 const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
+if (tg) { tg.ready(); tg.expand(); }
 
 const LVLS = [
   {l:1, n:"Trainee I", req:0, th:15, r:500},
@@ -207,108 +133,70 @@ const LVLS = [
 ];
 
 let st = JSON.parse(localStorage.getItem('selo_st')) || { bl: 0, lv: 1, lh: Date.now(), ad: 0, dl: 0, w: false };
-
 const u = (tg && tg.initDataUnsafe) ? tg.initDataUnsafe.user : null;
 const uid = (u && u.id) ? u.id : Math.floor(100000 + Math.random() * 900000);
-const uname = (u && u.first_name) ? u.first_name : "seloAI";
-
-document.getElementById('un').innerText = uname + " Operator";
+document.getElementById('un').innerText = ((u && u.first_name) ? u.first_name : "seloAI") + " Operator";
 document.getElementById('rl').value = "https://t.me" + BOT_USER + "?start=" + uid;
 
 function sv() { localStorage.setItem('selo_st', JSON.stringify(st)); }
-
 function pop(txt, err) {
   const m = document.getElementById('msg');
-  m.innerText = txt;
-  m.style.background = err ? 'var(--red)' : 'var(--grn)';
-  m.style.display = 'block';
-  clearTimeout(window._mt);
-  window._mt = setTimeout(function() { m.style.display = 'none'; }, 2500);
+  m.innerText = txt; m.style.background = err ? 'var(--red)' : 'var(--grn)'; m.style.display = 'block';
+  clearTimeout(window._mt); window._mt = setTimeout(function() { m.style.display = 'none'; }, 2500);
 }
-
 function tab(n, el) {
   document.querySelectorAll('.pg').forEach(function(p) { p.classList.remove('on'); });
   document.querySelectorAll('.dock div').forEach(function(d) { d.classList.remove('on'); });
-  document.getElementById('p' + n).classList.add('on');
-  el.classList.add('on');
+  document.getElementById('p' + n).classList.add('on'); el.classList.add('on');
   if (n === 3) rLvls();
 }
-
 function rLvls() {
   let html = "";
   for (let i = 0; i < LVLS.length; i++) {
     let x = LVLS[i];
     let act = (st.lv === x.l) ? "act" : "";
     let reqTxt = (x.req === 0) ? "Free" : "Hold " + (x.req >= 1000 ? (x.req / 1000) + "K" : x.req);
-    html += '<div class="lvl ' + act + '" onclick="upLvl(' + x.l + ',' + x.req + ')">' +
-            '<small style="color:var(--acc);font-weight:700">LVL ' + x.l + ' • ' + reqTxt + '</small>' +
-            '<div style="font-size:24px;margin:6px 0">🪐</div>' +
-            '<b style="font-size:13px;display:block">' + x.n + '</b>' +
-            '<small style="color:var(--gold);font-size:10px">' + x.th + ' TH/s • ' + x.r + '/d</small>' +
-            '</div>';
+    html += '<div class="lvl ' + act + '" onclick="upLvl(' + x.l + ',' + x.req + ')"><small style="color:var(--acc);font-weight:700">LVL ' + x.l + ' • ' + reqTxt + '</small><div style="font-size:24px;margin:6px 0">🪐</div><b style="font-size:13px;display:block">' + x.n + '</b><small style="color:var(--gold);font-size:10px">' + x.th + ' TH/s • ' + x.r + '/d</small></div>';
   }
   document.getElementById('lvls').innerHTML = html;
 }
-
 function upLvl(l, req) {
   if (l <= st.lv) return;
   if (st.bl < req) return pop("Need " + req + " seloAI balance!", 1);
   st.lv = l; sv(); rLvls(); pop("Upgraded to Level " + l + "!");
 }
-
 function harvest() {
   const cur = LVLS[st.lv - 1];
   const sec = Math.min((Date.now() - st.lh) / 1000, 86400);
   const amt = sec * (cur.r / 86400);
   if (amt < 0.0001) return pop("Tank is empty!", 1);
-  st.bl += amt; st.lh = Date.now(); sv();
-  pop("Harvested +" + amt.toFixed(4) + " seloAI!");
+  st.bl += amt; st.lh = Date.now(); sv(); pop("Harvested +" + amt.toFixed(4) + " seloAI!");
 }
-
 function dly() {
   if (Date.now() - st.dl < 86400000) return pop("Daily already claimed!", 1);
-  st.bl += 100; st.dl = Date.now(); sv();
-  pop("🎁 Daily Bonus +100 seloAI!");
+  st.bl += 100; st.dl = Date.now(); sv(); pop("🎁 Daily Bonus +100 seloAI!");
 }
-
 function adTask() {
   if (st.ad >= 10) return pop("Max 10 ads reached today!", 1);
-  st.ad++; st.bl += 30; sv();
-  document.getElementById('adc').innerText = st.ad;
-  pop("+30 seloAI from Ad!");
+  st.ad++; st.bl += 30; sv(); document.getElementById('adc').innerText = st.ad; pop("+30 seloAI from Ad!");
 }
-
 function tsk(ch, rew, btn) {
   if (ch && tg) tg.openTelegramLink("https://t.me" + ch);
-  btn.disabled = true; btn.innerText = "Done";
-  st.bl += rew; sv();
-  pop("+" + rew + " seloAI Rewarded!");
+  btn.disabled = true; btn.innerText = "Done"; st.bl += rew; sv(); pop("+" + rew + " seloAI Rewarded!");
 }
-
 function prm() {
   const v = document.getElementById('pl').value;
   if (v.indexOf('t.me') === -1) return pop("Invalid Telegram link!", 1);
-  st.bl += 300; document.getElementById('pl').value = ""; sv();
-  pop("+300 seloAI for Promo Link!");
+  st.bl += 300; document.getElementById('pl').value = ""; sv(); pop("+300 seloAI for Promo Link!");
 }
-
-function cpy() {
-  navigator.clipboard.writeText(document.getElementById('rl').value);
-  pop("Referral link copied!");
-}
-
+function cpy() { navigator.clipboard.writeText(document.getElementById('rl').value); pop("Referral link copied!"); }
 function shr() {
   const link = document.getElementById('rl').value;
   if (tg) tg.openTelegramLink("https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Join VANTA Mining & earn seloAI!"));
 }
-
 function wlt() {
-  st.w = true; sv();
-  document.getElementById('vs').innerHTML = "● Verified Node";
-  document.getElementById('vs').style.color = "var(--grn)";
-  pop("TON Wallet Connected!");
+  st.w = true; sv(); document.getElementById('vs').innerHTML = "● Verified Node"; document.getElementById('vs').style.color = "var(--grn)"; pop("TON Wallet Connected!");
 }
-
 setInterval(function() {
   const cur = LVLS[st.lv - 1];
   const sec = Math.min((Date.now() - st.lh) / 1000, 86400);
@@ -321,10 +209,7 @@ setInterval(function() {
   document.getElementById('rk').innerText = "Level " + cur.l;
   document.getElementById('hd').innerText = Math.floor(st.bl);
   document.getElementById('adc').innerText = st.ad;
-  if (st.w) {
-    document.getElementById('vs').innerHTML = "● Verified Node";
-    document.getElementById('vs').style.color = "var(--grn)";
-  }
+  if (st.w) { document.getElementById('vs').innerHTML = "● Verified Node"; document.getElementById('vs').style.color = "var(--grn)"; }
   const pct = Math.min((sec / 86400) * 100, 100);
   document.getElementById('pct').innerText = pct.toFixed(1) + "%";
   document.getElementById('fl').style.width = Math.max(pct, 5) + "%";
@@ -334,10 +219,9 @@ setInterval(function() {
   const ss = String(rem % 60).padStart(2, '0');
   document.getElementById('tmr').innerText = "● " + hh + ":" + mm + ":" + ss;
 }, 500);
-
 rLvls();
 </script>
 </body>
 </html>
-  
-  
+</div>
+                                                                                                                       
