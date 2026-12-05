@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+OCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
@@ -89,6 +89,11 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
       <button class="sbtn" onclick="pop('Need 100 LVL2 friends!',1)">100 Friends (+5K)</button>
     </div>
   </div>
+  <div class="card" style="font-size:12px"><b style="display:block;margin-bottom:6px">👥 Invited Friends</b>
+    <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>AMR (LVL 3)</span><span class="tag" style="background:rgba(16,185,129,.2);color:var(--grn)">+20.27</span></div>
+    <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>Donia (LVL 4)</span><span class="tag" style="background:rgba(16,185,129,.2);color:var(--grn)">+36.23</span></div>
+    <div class="row" style="padding-top:5px"><span>Shady (LVL 1)</span><span class="tag" style="background:rgba(245,158,11,.2);color:var(--gold)">Pending</span></div>
+  </div>
 </div>
 
 <div id="p5" class="pg">
@@ -105,6 +110,11 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
     <div class="row" style="color:var(--acc);margin:6px 0"><span>Net Payout:</span><b>9,500 seloAI</b></div>
     <button class="btn" style="background:var(--grn);color:#fff" onclick="wdr()">Request Withdrawal</button>
   </div>
+  <div class="card" style="font-size:11px"><b style="font-size:12px;display:block;margin-bottom:6px">📜 Recent Payouts</b>
+    <div class="row" style="padding:4px 0"><span>C***Z</span><b style="color:var(--grn)">+500 Paid ✓</b></div>
+    <div class="row" style="padding:4px 0"><span>C***7</span><b style="color:var(--grn)">+1,000 Paid ✓</b></div>
+    <button class="sbtn" style="width:100%;margin-top:8px" onclick="tg.openTelegramLink('https://t.me')">📢 Payout Proofs</button>
+  </div>
 </div>
 
 <div class="dock">
@@ -120,9 +130,9 @@ const tg=window.Telegram.WebApp;tg.expand();
 const ADMIN="UQAriHYflBg8odZ9zDsc2HF21-pboYzRD9wBycmnHtA_Pg5u";
 const usr=tg.initDataUnsafe?.user;
 if(usr){document.getElementById('un').innerText=usr.first_name;document.getElementById('rl').value="https://t.me"+usr.id;}
-let b=parseFloat(localStorage.getItem('z_b'))||0,t=parseInt(localStorage.getItem('z_t'));
-if(!t||isNaN(t)){t=Date.now();localStorage.setItem('z_t',t);}
-let r=parseInt(localStorage.getItem('z_r'))||500,h=parseInt(localStorage.getItem('z_h'))||0,v=localStorage.getItem('z_v')==='1',ads=parseInt(localStorage.getItem('z_ad'))||0,y=0;
+let b=parseFloat(localStorage.getItem('q_b'))||0,t=parseInt(localStorage.getItem('q_t'));
+if(!t||isNaN(t)){t=Date.now();localStorage.setItem('q_t',t);}
+let r=parseInt(localStorage.getItem('q_r'))||500,h=parseInt(localStorage.getItem('q_h'))||0,v=localStorage.getItem('q_v')==='1',ads=parseInt(localStorage.getItem('q_ad'))||0,y=0;
 const tiers=[
   {l:1,n:'Trainee I',r:500,th:'15 TH/s',q:0,ic:'🪐'},
   {l:2,n:'Trainee II',r:600,th:'20 TH/s',q:116,ic:'🪐'},
@@ -149,18 +159,8 @@ setInterval(()=>{
 },100);
 function pop(s,e=0){const x=document.getElementById('msg');x.innerText=s;x.style.background=e?'#ef4444':'#10b981';x.style.display='block';setTimeout(()=>x.style.display='none',2800)}
 function nav(id,el){document.querySelectorAll('.pg,.dock div').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');el.classList.add('on')}
-function sv(){localStorage.setItem('z_b',b);localStorage.setItem('z_t',t);localStorage.setItem('z_r',r);localStorage.setItem('z_h',h);localStorage.setItem('z_v',v?'1':'0');localStorage.setItem('z_ad',ads)}
+function sv(){localStorage.setItem('q_b',b);localStorage.setItem('q_t',t);localStorage.setItem('q_r',r);localStorage.setItem('q_h',h);localStorage.setItem('q_v',v?'1':'0');localStorage.setItem('q_ad',ads)}
 function ui(){document.getElementById('bl').innerText=b.toFixed(2);document.getElementById('rt').innerText=r;document.getElementById('hd').innerText=h;document.getElementById('adc').innerText=ads;if(h>=116){document.getElementById('lv').innerText="LVL 2 • 20 TH/s";document.getElementById('rk').innerText="Level 2";}if(v){document.getElementById('vs').innerText="● Verified Node";document.getElementById('vs').style.color="#10b981";document.getElementById('wtag').innerText="Verified ✓";document.getElementById('wtag').style.color="#10b981";}}
 function harvest(){if(y>0.00001){b+=y;t=Date.now();sv();ui();pop("Harvested +"+y.toFixed(5)+" seloAI!")}}
 function dly(){b+=100;sv();ui();pop("+100 seloAI Daily Gift!")}
 function adTask(){if(ads>=10)return pop("Limit 10/10 reached!",1);ads++;b+=30;sv();ui();pop("+30 seloAI!")}
-function tsk(u,w,btn){if(u)tg.openTelegramLink(u);setTimeout(()=>{b+=w;sv();ui();btn.disabled=1;btn.innerText="Done ✓";pop("+"+w+" seloAI!")},2000)}
-function prm(){const l=document.getElementById('pl').value;if(!l.includes('t.me/'))return pop("Invalid link!",1);b+=300;sv();ui();document.getElementById('pl').value='';pop("+300 seloAI!")}
-function cpy(){navigator.clipboard.writeText(document.getElementById('rl').value);pop("Copied!")}
-function shr(){tg.openTelegramLink("https://t.me"+encodeURIComponent(document.getElementById('rl').value)+"&text=Mine%20seloAI!")}
-function svW(){const w=document.getElementById('uw').value.trim();if(w.length<20)return pop("Invalid address!",1);h=116;r=600;rTiers();sv();ui();pop("Connected! LVL 2 Unlocked");}
-function vfy(){if(h===0)return pop("Connect wallet first!",1);tg.openLink("ton://transfer/"+ADMIN+"?amount=50000000&text=seloAI");setTimeout(()=>{v=true;sv();ui();pop("Verified!")},3500);}
-function wdr(){if(!v)return pop("Verify with 0.05 TON first!",1);if(b<10000)return pop("Min 10,000 seloAI!",1);if(h<2500)return pop("Hold 2,500 seloAI in STON.fi!",1);b-=10000;sv();ui();pop("Payout requested!");}
-</script>
-</body>
-</html>
