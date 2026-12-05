@@ -1,11 +1,4 @@
-<title>seloAI Pro</title>
-<script src="https://telegram.org"></script>
-<style>
-:root{--bg:#040711;--card:#0b1120;--acc:#00f2fe;--acc2:#4facfe;--gold:#fbbf24;--grn:#10b981;--red:#ef4444}
-*{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at 50% 0%,#0f2942 0%,var(--bg) 70%);color:#f8fafc;margin:0;padding:12px 12px 86px;min-height:100vh}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,23,42,.85);border:1px solid rgba(0,242,254,.25);border-radius:16px;margin-bottom:14px}
-.badge{background:rgba(0,242,254,.15);border:1px solid var(--acc);padding:6px 12px;border-radius:12px;font-weight:800;color:var(--acc);font-size:13px}
+:rgba(0,242,254,.15);border:1px solid var(--acc);padding:6px 12px;border-radius:12px;font-weight:800;color:var(--acc);font-size:13px}
 .core{position:relative;width:170px;height:170px;margin:4px auto 14px;display:flex;align-items:center;justify-content:center}
 .r1{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(0,242,254,.45);animation:sp 14s linear infinite}
 .r2{position:absolute;inset:12px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-bottom-color:var(--gold);animation:spR 6s linear infinite}
@@ -64,21 +57,9 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
   <div class="card"><b>📢 Promote Link (+300)</b><input id="pl" placeholder="https://t.me..."><button class="btn" style="padding:10px;font-size:12px" onclick="prm()">Submit Link</button></div>
 </div>
 
-<div id="p3" class="pg">
-  <div class="g2">
-    <div class="lvl act"><small style="color:var(--acc)">LVL 1 • Free</small><div style="font-size:20px;margin:4px 0">🪐</div><b>Trainee I</b><div style="font-size:11px;color:var(--gold)">15 TH/s • 500/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 2 • Hold 116</small><div style="font-size:20px;margin:4px 0">🪐</div><b>Trainee II</b><div style="font-size:11px;color:var(--gold)">20 TH/s • 600/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 3 • Hold 1.2K</small><div style="font-size:20px;margin:4px 0">🚀</div><b>Pilot I</b><div style="font-size:11px;color:var(--gold)">25 TH/s • 700/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 4 • Hold 2.5K</small><div style="font-size:20px;margin:4px 0">🚀</div><b>Pilot II</b><div style="font-size:11px;color:var(--gold)">30 TH/s • 850/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 5 • Hold 5K</small><div style="font-size:20px;margin:4px 0">🛸</div><b>Captain I</b><div style="font-size:11px;color:var(--gold)">40 TH/s • 1000/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 6 • Hold 7.5K</small><div style="font-size:20px;margin:4px 0">🛸</div><b>Captain II</b><div style="font-size:11px;color:var(--gold)">50 TH/s • 1200/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 7 • Hold 15K</small><div style="font-size:20px;margin:4px 0">⭐</div><b>Commander</b><div style="font-size:11px;color:var(--gold)">65 TH/s • 1500/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 8 • Hold 30K</small><div style="font-size:20px;margin:4px 0">🌟</div><b>Admiral</b><div style="font-size:11px;color:var(--gold)">80 TH/s • 2000/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 9 • Hold 50K</small><div style="font-size:20px;margin:4px 0">💎</div><b>Master Node</b><div style="font-size:11px;color:var(--gold)">90 TH/s • 2500/d</div></div>
-    <div class="lvl"><small style="color:var(--acc)">LVL 10 • Hold 100K</small><div style="font-size:20px;margin:4px 0">👑</div><b>seloAI Whale</b><div style="font-size:11px;color:var(--gold)">100 TH/s • 3000/d</div></div>
-  </div>
-                                                                                                          </div>
-                                                                                                          <div id="p4" class="pg">
+<div id="p3" class="pg"><div class="g2" id="lvls"></div></div>
+
+<div id="p4" class="pg">
   <div class="card" style="text-align:center">
     <b>Invite Friends & Earn 10% Lifetime</b>
     <input id="rl" readonly value="https://t.me">
@@ -97,6 +78,11 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
       <button class="sbtn" onclick="pop('Need 100 LVL2 friends!',1)">100 Friends (+5K)</button>
     </div>
   </div>
+  <div class="card" style="font-size:12px"><b style="display:block;margin-bottom:6px">👥 Invited Friends</b>
+    <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>AMR (LVL 3)</span><span class="tag" style="background:rgba(16,185,129,.2);color:var(--grn)">+20.27</span></div>
+    <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>Donia (LVL 4)</span><span class="tag" style="background:rgba(16,185,129,.2);color:var(--grn)">+36.23</span></div>
+    <div class="row" style="padding-top:5px"><span>Shady (LVL 1)</span><span class="tag" style="background:rgba(245,158,11,.2);color:var(--gold)">Pending</span></div>
+  </div>
 </div>
 
 <div id="p5" class="pg">
@@ -112,51 +98,3 @@ input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254
     <div class="row" style="color:#94a3b8;margin:4px 0"><span>STON.fi Hold (25%):</span><b style="color:var(--gold)">2,500 seloAI</b></div>
     <div class="row" style="color:var(--acc);margin:6px 0"><span>Net Payout:</span><b>9,500 seloAI</b></div>
     <button class="btn" style="background:var(--grn);color:#fff" onclick="wdr()">Request Withdrawal</button>
-  </div>
-</div>
-
-<div class="dock">
-  <div class="on" onclick="nav('p1',this)"><i>⚛️</i>Core</div>
-  <div onclick="nav('p2',this)"><i>🎯</i>Tasks</div>
-  <div onclick="nav('p3',this)"><i>🚀</i>Speed</div>
-  <div onclick="nav('p4',this)"><i>👥</i>Friends</div>
-  <div onclick="nav('p5',this)"><i>👛</i>Vault</div>
-</div>
-
-<script>
-const tg=window.Telegram.WebApp;tg.expand();
-const ADMIN="UQAriHYflBg8odZ9zDsc2HF21-pboYzRD9wBycmnHtA_Pg5u";
-const usr=tg.initDataUnsafe?.user;
-if(usr){document.getElementById('un').innerText=usr.first_name;document.getElementById('rl').value="https://t.me"+usr.id;}
-else{document.getElementById('rl').value="https://t.me";}
-let b=parseFloat(localStorage.getItem('z_b'))||0,t=parseInt(localStorage.getItem('z_t'));
-if(!t||isNaN(t)){t=Date.now();localStorage.setItem('z_t',t);}
-let r=parseInt(localStorage.getItem('z_r'))||500,h=parseInt(localStorage.getItem('z_h'))||0,v=localStorage.getItem('z_v')==='1',ads=parseInt(localStorage.getItem('z_ad'))||0,y=0;
-ui();
-setInterval(()=>{
-  let el=Math.min((Date.now()-t)/1000,86400);
-  y=el*(r/86400);
-  document.getElementById('cn').innerText="+"+y.toFixed(6);
-  let p=Math.min((el/86400)*100,100);
-  document.getElementById('fl').style.width=p+"%";
-  document.getElementById('pct').innerText=p.toFixed(1)+"%";
-  let rem=Math.max(86400-Math.floor(el),0);
-  document.getElementById('tmr').innerText="● "+String(Math.floor(rem/3600)).padStart(2,'0')+":"+String(Math.floor((rem%3600)/60)).padStart(2,'0')+":"+String(rem%60).padStart(2,'0');
-},100);
-function pop(s,e=0){const x=document.getElementById('msg');x.innerText=s;x.style.background=e?'#ef4444':'#10b981';x.style.display='block';setTimeout(()=>x.style.display='none',2800)}
-function nav(id,el){document.querySelectorAll('.pg,.dock div').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');el.classList.add('on')}
-function sv(){localStorage.setItem('z_b',b);localStorage.setItem('z_t',t);localStorage.setItem('z_r',r);localStorage.setItem('z_h',h);localStorage.setItem('z_v',v?'1':'0');localStorage.setItem('z_ad',ads)}
-function ui(){document.getElementById('bl').innerText=b.toFixed(2);document.getElementById('rt').innerText=r;document.getElementById('hd').innerText=h;document.getElementById('adc').innerText=ads;if(h>=116){document.getElementById('lv').innerText="LVL 2 • 20 TH/s";document.getElementById('rk').innerText="Level 2";}if(v){document.getElementById('vs').innerText="● Verified Node";document.getElementById('vs').style.color="#10b981";document.getElementById('wtag').innerText="Verified ✓";document.getElementById('wtag').style.color="#10b981";}}
-function harvest(){if(y>0.00001){b+=y;t=Date.now();sv();ui();pop("Harvested +"+y.toFixed(5)+" seloAI!")}}
-function dly(){b+=100;sv();ui();pop("+100 seloAI Daily Gift!")}
-function adTask(){if(ads>=10)return pop("Limit 10/10 reached!",1);ads++;b+=30;sv();ui();pop("+30 seloAI!")}
-function tsk(u,w,btn){if(u)tg.openTelegramLink(u);setTimeout(()=>{b+=w;sv();ui();btn.disabled=1;btn.innerText="Done ✓";pop("+"+w+" seloAI!")},2000)}
-function prm(){const l=document.getElementById('pl').value;if(!l.includes('t.me/'))return pop("Invalid link!",1);b+=300;sv();ui();document.getElementById('pl').value='';pop("+300 seloAI!")}
-function cpy(){navigator.clipboard.writeText(document.getElementById('rl').value);pop("Copied!")}
-function shr(){tg.openTelegramLink("https://t.me"+encodeURIComponent(document.getElementById('rl').value)+"&text=Mine%20seloAI!")}
-function svW(){const w=document.getElementById('uw').value.trim();if(w.length<20)return pop("Invalid address!",1);h=116;r=600;sv();ui();pop("Connected! LVL 2 Unlocked");}
-function vfy(){if(h===0)return pop("Connect wallet first!",1);tg.openLink("ton://transfer/"+ADMIN+"?amount=50000000&text=seloAI");setTimeout(()=>{v=true;sv();ui();pop("Verified!")},3500);}
-function wdr(){if(!v)return pop("Verify with 0.05 TON first!",1);if(b<10000)return pop("Min 10,000 seloAI!",1);if(h<2500)return pop("Hold 2,500 seloAI in STON.fi!",1);b-=10000;sv();ui();pop("Payout requested!");}
-</script>
-</body>
-    </html>
