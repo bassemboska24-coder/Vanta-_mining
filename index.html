@@ -5,20 +5,254 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>VANTA Mining</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg-dark: #09121a;
+            --card-bg: #101e2b;
+            --border-color: #1c3347;
+            --accent-cyan: #00d2ff;
+            --text-main: #ffffff;
+            --text-muted: #7a94ab;
+            --green: #10b981;
+            --orange: #f59e0b;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding-bottom: 85px;
+            overflow-x: hidden;
+        }
+        .header-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            margin: 12px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .secondary-node { margin: 14px 0 0 0; }
+        .operator-info h4 { font-size: 15px; font-weight: 600; }
+        .status-verified { color: var(--green); font-size: 12px; margin-top: 4px; }
+        .status-unverified { color: var(--orange); font-size: 12px; margin-top: 4px; }
+        .balance-pill {
+            background: #0b2638;
+            border: 1px solid var(--accent-cyan);
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: var(--accent-cyan);
+            font-weight: bold;
+            font-size: 15px;
+        }
+        .page { display: none; padding: 0 12px; }
+        .page.active { display: block; }
+        .miner-circle-wrapper {
+            position: relative;
+            width: 225px;
+            height: 225px;
+            margin: 18px auto;
+            border-radius: 50%;
+            border: 2px dashed #1e425e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 35px rgba(0, 210, 255, 0.12);
+        }
+        .miner-circle-inner {
+            width: 192px;
+            height: 192px;
+            border-radius: 50%;
+            border: 3px solid var(--accent-cyan);
+            border-top-color: var(--orange);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #102a3d 0%, #09121a 100%);
+        }
+        .tank-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+        .mined-counter { font-size: 26px; font-weight: bold; margin: 6px 0; color: #fff; }
+        .lvl-badge { font-size: 12px; color: var(--orange); font-weight: 600; }
+        .daily-btn {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            background: #142c40;
+            border: 1px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 11px;
+            color: var(--accent-cyan);
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1.3;
+        }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+        .stats-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .stat-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-box span { font-size: 12px; color: var(--text-muted); }
+        .stat-box strong { font-size: 16px; color: var(--orange); margin-left: 4px; }
+        .stat-sub { font-size: 11px; margin-top: 4px; }
+        .green-text { color: var(--green) !important; }
+        .orange-text { color: var(--orange) !important; }
+        .cyan-text { color: var(--accent-cyan) !important; }
+        .muted-text { color: var(--text-muted) !important; }
+        .tank-progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .progress-bg {
+            background: #152636;
+            height: 6px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .progress-fill { background: var(--accent-cyan); height: 100%; width: 1%; transition: width 0.3s; }
+        .btn-gradient {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+            color: #05101a;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-dark-outline {
+            width: 100%;
+            padding: 14px;
+            background: #122536;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .dual-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .dark-input {
+            width: 100%;
+            background: #09121a;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 11px;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+        }
+        .center-text { text-align: center; margin: 12px 0; }
+        .task-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .task-title { font-size: 14px; font-weight: 600; }
+        .task-reward { font-size: 12px; color: var(--orange); margin-top: 4px; }
+        .btn-task {
+            background: #14364d;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 7px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-task.done { background: #162430; border-color: #2c4254; color: #5c768d; }
+        .levels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .level-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .level-card.active-lvl { border: 1.5px solid var(--accent-cyan); box-shadow: 0 0 15px rgba(0, 210, 255, 0.2); }
+        .lvl-req { color: var(--accent-cyan); font-size: 13px; font-weight: bold; }
+        .lvl-icon { font-size: 30px; margin: 10px 0; }
+        .lvl-name { font-size: 14px; font-weight: bold; }
+        .lvl-rate { font-size: 11px; color: var(--orange); margin-top: 4px; }
+        .box-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .left-align { text-align: left; }
+        .muted-desc { font-size: 12px; color: var(--text-muted); margin: 8px 0 16px; line-height: 1.4; }
+        .milestones-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .milestone-btn {
+            background: #0c1824;
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 10px 6px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .friend-row, .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            font-size: 13px;
+            border-bottom: 1px solid #172a3b;
+        }
+        .friend-row:last-child, .summary-row:last-child { border-bottom: none; }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #0d1924;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+        .nav-item { color: var(--text-muted); text-align: center; font-size: 11px; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--accent-cyan); font-weight: bold; }
+        .nav-icon { font-size: 18px; display: block; margin-bottom: 3px; }
+    </style>
 </head>
 <body>
 
-    <!-- Top Verified Operator Card (Appears on all pages) -->
     <div class="header-card">
         <div class="operator-info">
-            <h4 id="user-name">seloAI Operator</h4>
+            <h4>seloAI Operator</h4>
             <div class="status-verified">● Verified Node</div>
         </div>
         <div class="balance-pill">⚡ <span id="main-balance">630.54</span></div>
     </div>
 
-    <!-- ==================== 1. CORE PAGE ==================== -->
     <div id="page-core" class="page active">
         <div class="miner-circle-wrapper">
             <div class="miner-circle-inner">
@@ -29,814 +263,4 @@
             <button class="daily-btn" onclick="claimDaily()">🎁<br>Daily</button>
         </div>
 
-        <div class="stats-grid">
-            <div class="stat-box">
-                <div class="stat-top"><span>Speed</span><strong id="speed-text">600/d</strong></div>
-                <div class="stat-sub green-text" id="countdown-timer">● 23:58:19</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-top"><span>Rank</span><strong id="rank-text">Level 2</strong></div>
-                <div class="stat-sub muted-text">Hold: <span id="hold-text">630</span></div>
-            </div>
-        </div>
-
-        <div class="tank-progress-info">
-            <span>Tank: <span id="tank-percent">0.1%</span></span>
-            <span>Halving: 24.8M</span>
-        </div>
-        <div class="progress-bg"><div class="progress-fill" id="tank-bar"></div></div>
-
-        <button class="btn-gradient" onclick="harvestMining()">⚡ HARVEST 24H MINING</button>
-
-        <!-- Secondary Unverified Node Card (As shown in Core screenshot) -->
-        <div class="header-card secondary-node">
-            <div class="operator-info">
-                <h4>seloAI Operator</h4>
-                <div class="status-unverified">● Unverified Node</div>
-            </div>
-            <div class="balance-pill">⚡ 0.00</div>
-        </div>
-    </div>
-
-    <!-- ==================== 2. TASKS PAGE ==================== -->
-    <div id="page-tasks" class="page">
-        <div class="task-card">
-            <div>
-                <div class="task-title">🎬 Watch Video Ads</div>
-                <div class="task-reward">+30 seloAI • <span id="ad-count">1</span>/10</div>
-            </div>
-            <button class="btn-task active-btn" id="btn-ad" onclick="watchAd(this)">Watch</button>
-        </div>
-
-        <div class="task-card">
-            <div>
-                <div class="task-title">🆔 Add Bot Tag to Name</div>
-                <div class="task-reward">+50 seloAI</div>
-            </div>
-            <button class="btn-task done" onclick="completeTask(this, 50)">Done</button>
-        </div>
-
-        <div class="task-card">
-            <div>
-                <div class="task-title">📸 Share in Story</div>
-                <div class="task-reward">+50 seloAI</div>
-            </div>
-            <button class="btn-task done" onclick="completeTask(this, 50)">Done</button>
-        </div>
-
-        <div class="task-card">
-            <div>
-                <div class="task-title">📡 Official Channel</div>
-                <div class="task-reward">+250 (@f_6ua)</div>
-            </div>
-            <button class="btn-task done" onclick="completeTask(this, 250)">Done</button>
-        </div>
-
-        <div class="task-card">
-            <div>
-                <div class="task-title">💬 Community Chat</div>
-                <div class="task-reward">+250 (@fjdzcb)</div>
-            </div>
-            <button class="btn-task done" onclick="completeTask(this, 250)">Done</button>
-        </div>
-
-        <!-- Promote Link Section -->
-        <div class="box-panel left-align">
-            <div class="task-title" style="margin-bottom: 10px;">📢 Promote Link (+300)</div>
-            <input type="text" class="dark-input" id="promo-link-input" placeholder="Paste channel link">
-            <button class="btn-gradient" style="margin: 10px 0 0 0;" onclick="submitPromoLink()">Submit Link</button>
-        </div>
-    </div>
-
-    <!-- ==================== 3. SPEED PAGE ==================== -->
-    <div id="page-speed" class="page">
-        <div class="header-card secondary-node" style="margin: 0 0 12px 0;">
-            <div class="operator-info">
-                <h4>seloAI Operator</h4>
-                <div class="status-unverified">● Unverified Node</div>
-            </div>
-            <div class="balance-pill">⚡ 0.00</div>
-        </div>
-        <div class="levels-grid" id="levels-container"></div>
-    </div>
-
-    <!-- ==================== 4. FRIENDS PAGE ==================== -->
-    <div id="page-friends" class="page">
-        <div class="header-card secondary-node" style="margin: 0 0 12px 0;">
-            <div class="operator-info">
-                <h4>seloAI Operator</h4>
-                <div class="status-unverified">● Unverified Node</div>
-            </div>
-            <div class="balance-pill">⚡ 0.00</div>
-        </div>
-
-        <div class="box-panel">
-            <h3 style="font-size: 16px;">Invite Friends & Earn 10% Lifetime</h3>
-            <input type="text" class="dark-input center-text" id="ref-link" value="https://t.me" readonly>
-            <div class="dual-btn-row">
-                <button class="btn-gradient" style="margin:0" onclick="copyRefLink()">📋 Copy</button>
-                <button class="btn-dark-outline" onclick="shareRefLink()">📤 Share</button>
-            </div>
-        </div>
-
-        <div class="stats-grid-3">
-            <div class="stat-box"><span>Earned</span><strong>38</strong></div>
-            <div class="stat-box"><span>Active</span><strong class="green-text">3</strong></div>
-            <div class="stat-box"><span>Pending</span><strong class="orange-text">18</strong></div>
-        </div>
-
-        <div class="box-panel left-align">
-            <h4 style="margin-bottom: 10px; font-size: 14px;">🏆 Squad Milestones</h4>
-            <div class="milestones-grid">
-                <button class="milestone-btn" onclick="claimMilestone(this, 500)">3 Friends (+500)</button>
-                <button class="milestone-btn" onclick="claimMilestone(this, 1000)">25 Friends (+1K)</button>
-                <button class="milestone-btn" onclick="claimMilestone(this, 2500)">50 Friends (+2.5K)</button>
-                <button class="milestone-btn" onclick="claimMilestone(this, 5000)">100 Friends (+5K)</button>
-            </div>
-        </div>
-
-        <div class="box-panel left-align">
-            <h4 style="margin-bottom: 10px; font-size: 14px;">👥 Invited Friends</h4>
-            <div class="friend-row"><span>AMR (LVL 3)</span><strong class="green-text">+20.27</strong></div>
-            <div class="friend-row"><span>Donia (LVL 4)</span><strong class="green-text">+36.23</strong></div>
-        </div>
-    </div>
-<!-- ==================== 5. VAULT PAGE ==================== -->
-    <div id="page-vault" class="page">
-        <div class="header-card secondary-node" style="margin: 0 0 12px 0;">
-            <div class="operator-info">
-                <h4>seloAI Operator</h4>
-                <div class="status-unverified">● Unverified Node</div>
-            </div>
-            <div class="balance-pill">⚡ 0.00</div>
-        </div>
-
-        <div class="box-panel">
-            <div style="font-size: 42px; margin-bottom: 8px;">👛</div>
-            <h3>VANTA Vault & Wallet</h3>
-            <p class="muted-desc">Connect your TON wallet to verify your node and withdraw seloAI tokens.</p>
-            <button class="btn-gradient" style="margin:0" onclick="connectWallet()">🔗 Connect TON Wallet</button>
-        </div>
-
-        <div class="box-panel left-align">
-            <h4 style="margin-bottom: 10px; font-size: 14px;">📊 Node Summary</h4>
-            <div class="summary-row"><span>Available Balance</span><strong id="vault-balance">630.54 seloAI</strong></div>
-            <div class="summary-row"><span>Network</span><strong class="cyan-text">TON Mainnet</strong></div>
-            <div class="summary-row"><span>Withdrawal Status</span><strong class="orange-text">TGE Soon</strong></div>
-        </div>
-    </div>
-
-    <!-- Bottom Navigation Bar -->
-    <div class="bottom-nav">
-        <div class="nav-item active" onclick="switchTab('core', this)"><span class="nav-icon">⚛️</span>Core</div>
-        <div class="nav-item" onclick="switchTab('tasks', this)"><span class="nav-icon">🎯</span>Tasks</div>
-        <div class="nav-item" onclick="switchTab('speed', this)"><span class="nav-icon">🚀</span>Speed</div>
-        <div class="nav-item" onclick="switchTab('friends', this)"><span class="nav-icon">👥</span>Friends</div>
-        <div class="nav-item" onclick="switchTab('vault', this)"><span class="nav-icon">👛</span>Vault</div>
-    </div>
-
-    <script src="app.js"></script>
-</body>
-</html>
-:root {
-    --bg-dark: #09121a;
-    --card-bg: #101e2b;
-    --border-color: #1c3347;
-    --accent-cyan: #00d2ff;
-    --text-main: #ffffff;
-    --text-muted: #7a94ab;
-    --green: #10b981;
-    --orange: #f59e0b;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-}
-
-body {
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    padding-bottom: 85px;
-    overflow-x: hidden;
-}
-
-/* Header & Node Cards */
-.header-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    margin: 12px;
-    padding: 14px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.secondary-node {
-    margin: 14px 0 0 0;
-}
-
-.operator-info h4 {
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.status-verified {
-    color: var(--green);
-    font-size: 12px;
-    margin-top: 4px;
-}
-
-.status-unverified {
-    color: var(--orange);
-    font-size: 12px;
-    margin-top: 4px;
-}
-
-.balance-pill {
-    background: #0b2638;
-    border: 1px solid var(--accent-cyan);
-    padding: 6px 14px;
-    border-radius: 20px;
-    color: var(--accent-cyan);
-    font-weight: bold;
-    font-size: 15px;
-}
-
-/* Page Transitions */
-.page {
-    display: none;
-    padding: 0 12px;
-    animation: fadeIn 0.2s ease-in-out;
-}
-
-.page.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* Core Mining Circle */
-.miner-circle-wrapper {
-    position: relative;
-    width: 225px;
-    height: 225px;
-    margin: 18px auto;
-    border-radius: 50%;
-    border: 2px dashed #1e425e;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-shadow: 0 0 35px rgba(0, 210, 255, 0.12);
-}
-
-.miner-circle-inner {
-    width: 192px;
-    height: 192px;
-    border-radius: 50%;
-    border: 3px solid var(--accent-cyan);
-    border-top-color: var(--orange);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: radial-gradient(circle, #102a3d 0%, #09121a 100%);
-}
-
-.tank-label {
-    font-size: 11px;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-}
-
-.mined-counter {
-    font-size: 26px;
-    font-weight: bold;
-    margin: 6px 0;
-    color: #fff;
-}
-
-.lvl-badge {
-    font-size: 12px;
-    color: var(--orange);
-    font-weight: 600;
-}
-
-.daily-btn {
-    position: absolute;
-    bottom: 2px;
-    right: 2px;
-    background: #142c40;
-    border: 1px solid var(--accent-cyan);
-    border-radius: 12px;
-    padding: 6px 12px;
-    font-size: 11px;
-    color: var(--accent-cyan);
-    font-weight: bold;
-    cursor: pointer;
-    line-height: 1.3;
-}
-
-/* Grids & Stat Boxes */
-.stats-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 14px;
-}
-
-.stats-grid-3 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.stat-box {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-}
-
-.stat-box span {
-    font-size: 12px;
-    color: var(--text-muted);
-}
-
-.stat-box strong {
-    font-size: 16px;
-    color: var(--orange);
-    margin-left: 4px;
-}
-
-.stat-sub {
-    font-size: 11px;
-    margin-top: 4px;
-}
-
-.green-text { color: var(--green) !important; }
-.orange-text { color: var(--orange) !important; }
-.cyan-text { color: var(--accent-cyan) !important; }
-.muted-text { color: var(--text-muted) !important; }
-
-/* Progress Bar */
-.tank-progress-info {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-}
-
-.progress-bg {
-    background: #152636;
-    height: 6px;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: 14px;
-}
-
-.progress-fill {
-    background: var(--accent-cyan);
-    height: 100%;
-    width: 1%;
-    transition: width 0.3s;
-}
-
-/* Buttons & Inputs */
-.btn-gradient {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
-    color: #05101a;
-    font-weight: 800;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.btn-gradient:active {
-    transform: scale(0.98);
-}
-
-.btn-dark-outline {
-    width: 100%;
-    padding: 14px;
-    background: #122536;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    color: #fff;
-    font-weight: bold;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.dual-btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.dark-input {
-    width: 100%;
-    background: #09121a;
-    border: 1px solid var(--border-color);
-    color: #fff;
-    padding: 11px;
-    border-radius: 10px;
-    font-size: 13px;
-    outline: none;
-}
-
-.center-text {
-    text-align: center;
-    margin: 12px 0;
-}
-
-/* Tasks */
-.task-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.task-title {
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.task-reward {
-    font-size: 12px;
-    color: var(--orange);
-    margin-top: 4px;
-}
-
-.btn-task {
-    background: #14364d;
-    border: 1px solid var(--accent-cyan);
-    color: var(--accent-cyan);
-    padding: 7px 18px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-.btn-task.done {
-    background: #162430;
-    border-color: #2c4254;
-    color: #5c768d;
-    cursor: default;
-}
-
-/* Speed Levels */
-.levels-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.level-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 16px 10px;
-    text-align: center;
-    cursor: pointer;
-}
-
-.level-card.active-lvl {
-    border: 1.5px solid var(--accent-cyan);
-    box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
-}
-
-.lvl-req {
-    color: var(--accent-cyan);
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.lvl-icon {
-    font-size: 30px;
-    margin: 10px 0;
-}
-
-.lvl-name {
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.lvl-rate {
-    font-size: 11px;
-    color: var(--orange);
-    margin-top: 4px;
-}
-
-/* Panels & Lists */
-.box-panel {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 12px;
-    text-align: center;
-}
-
-.left-align {
-    text-align: left;
-}
-
-.muted-desc {
-    font-size: 12px;
-    color: var(--text-muted);
-    margin: 8px 0 16px;
-    line-height: 1.4;
-}
-
-.milestones-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
-
-.milestone-btn {
-    background: #0c1824;
-    border: 1px solid var(--accent-cyan);
-    color: var(--accent-cyan);
-    padding: 10px 6px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.friend-row, .summary-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 9px 0;
-    font-size: 13px;
-    border-bottom: 1px solid #172a3b;
-}
-
-.friend-row:last-child, .summary-row:last-child {
-    border-bottom: none;
-}
-
-/* Bottom Navigation */
-.bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: #0d1924;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 0;
-    z-index: 100;
-}
-
-.nav-item {
-    color: var(--text-muted);
-    text-align: center;
-    font-size: 11px;
-    cursor: pointer;
-    flex: 1;
-}
-
-.nav-item.active {
-    color: var(--accent-cyan);
-    font-weight: bold;
-}
-
-.nav-icon {
-    font-size: 18px;
-    display: block;
-    margin-bottom: 3px;
-}
-// Initialize Telegram WebApp
-const tg = window.Telegram.WebApp;
-tg.expand();
-
-// Set user referral link dynamically if Telegram user ID is available
-if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-    const uid = tg.initDataUnsafe.user.id;
-    document.getElementById('ref-link').value = `https://t.me{uid}`;
-}
-
-// Application State
-let state = JSON.parse(localStorage.getItem('vanta_mining_v2')) || {
-    balance: 630.54,
-    mined: 0.701840,
-    level: 2,
-    dailyClaimed: false,
-    adsWatched: 1,
-    secondsLeft: 86299 // 23:58:19 in seconds
-};
-
-// Levels Configuration (Matches Speed Screenshot)
-const levels = [
-    { lvl: 1, name: "Trainee I", hold: 0, th: 15, daily: 500 },
-    { lvl: 2, name: "Trainee II", hold: 116, th: 20, daily: 600 },
-    { lvl: 3, name: "Trainee III", hold: 1200, th: 25, daily: 700 },
-    { lvl: 4, name: "Trainee IV", hold: 2500, th: 30, daily: 850 },
-    { lvl: 5, name: "Trainee V", hold: 5000, th: 40, daily: 1000 },
-    { lvl: 6, name: "Trainee VI", hold: 7500, th: 50, daily: 1200 }
-];
-
-function saveState() {
-    localStorage.setItem('vanta_mining_v2', JSON.stringify(state));
-}
-
-function formatTime(sec) {
-    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return `● ${h}:${m}:${s}`;
-}
-
-function updateUI() {
-    const currentLvl = levels.find(l => l.lvl === state.level) || levels[0];
-    
-    document.getElementById('main-balance').innerText = state.balance.toFixed(2);
-    document.getElementById('vault-balance').innerText = state.balance.toFixed(2) + " seloAI";
-    document.getElementById('tank-amount').innerText = "+" + state.mined.toFixed(6);
-    document.getElementById('core-lvl-text').innerText = `LVL ${currentLvl.lvl} • ${currentLvl.th} TH/s`;
-    document.getElementById('speed-text').innerText = `${currentLvl.daily}/d`;
-    document.getElementById('rank-text').innerText = `Level ${currentLvl.lvl}`;
-    document.getElementById('hold-text').innerText = Math.floor(state.balance);
-    document.getElementById('countdown-timer').innerText = formatTime(state.secondsLeft);
-    document.getElementById('ad-count').innerText = state.adsWatched;
-
-    const percent = Math.min((state.mined / currentLvl.daily) * 100, 100).toFixed(1);
-    document.getElementById('tank-percent').innerText = percent + "%";
-    document.getElementById('tank-bar').style.width = Math.max(percent, 1) + "%";
-
-    renderLevels();
-}
-
-// Live Mining & 24H Countdown Loop
-setInterval(() => {
-    const currentLvl = levels.find(l => l.lvl === state.level) || levels[0];
-    const perSecond = currentLvl.daily / 86400;
-    
-    if (state.secondsLeft > 0) {
-        state.mined += perSecond;
-        state.secondsLeft -= 1;
-    } else {
-        state.secondsLeft = 86400; // Reset 24h cycle
-    }
-    
-    saveState();
-    updateUI();
-}, 1000);
-
-// Core Actions
-function harvestMining() {
-    if (state.mined < 0.0001) {
-        alert("Tank is currently empty!");
-        return;
-    }
-    state.balance += state.mined;
-    state.mined = 0;
-    state.secondsLeft = 86400;
-    saveState();
-    updateUI();
-    alert("✅ 24H Mining Harvested successfully!");
-}
-
-function claimDaily() {
-    if (state.dailyClaimed) {
-        alert("🎁 You already claimed your Daily reward today!");
-        return;
-    }
-    state.balance += 50;
-    state.dailyClaimed = true;
-    saveState();
-    updateUI();
-    alert("🎁 +50 seloAI Daily Reward claimed!");
-}
-
-// Tasks Actions
-function watchAd(btn) {
-    if (state.adsWatched >= 10) {
-        btn.classList.add('done');
-        btn.innerText = "Done";
-        return;
-    }
-    state.adsWatched += 1;
-    state.balance += 30;
-    if (state.adsWatched >= 10) {
-        btn.classList.add('done');
-        btn.innerText = "Done";
-    }
-    saveState();
-    updateUI();
-    alert("🎬 Ad watched! +30 seloAI added.");
-}
-
-function completeTask(btn, reward) {
-    if (btn.classList.contains('done')) return;
-    state.balance += reward;
-    btn.classList.add('done');
-    btn.innerText = "Done";
-    saveState();
-    updateUI();
-}
-
-function submitPromoLink() {
-    const input = document.getElementById('promo-link-input');
-    if (!input.value.trim()) {
-        alert("⚠️ Please paste a valid channel link first.");
-        return;
-    }
-    state.balance += 300;
-    input.value = "";
-    saveState();
-    updateUI();
-    alert("📢 Link submitted! +300 seloAI added.");
-}
-
-// Speed Levels Rendering & Selection
-function renderLevels() {
-    const container = document.getElementById('levels-container');
-    container.innerHTML = "";
-    levels.forEach(l => {
-        const isActive = l.lvl === state.level ? "active-lvl" : "";
-        const holdText = l.hold === 0 ? "Free" : `Hold ${l.hold >= 1000 ? (l.hold / 1000) + 'K' : l.hold}`;
-        container.innerHTML += `
-            <div class="level-card ${isActive}" onclick="selectLevel(${l.lvl}, ${l.hold})">
-                <div class="lvl-req">LVL ${l.lvl} • ${holdText}</div>
-                <div class="lvl-icon">🪐</div>
-                <div class="lvl-name">${l.name}</div>
-                <div class="lvl-rate">${l.th} TH/s • ${l.daily}/d</div>
-            </div>
-        `;
-    });
-}
-
-function selectLevel(lvl, requiredHold) {
-    if (state.balance >= requiredHold) {
-        state.level = lvl;
-        saveState();
-        updateUI();
-        alert(`🚀 Upgraded to Level ${lvl}!`);
-    } else {
-        alert(`❌ Insufficient Hold! You need at least ${requiredHold} seloAI in your balance.`);
-    }
-}
-
-// Friends & Milestones
-function copyRefLink() {
-    const input = document.getElementById('ref-link');
-    input.select();
-    document.execCommand("copy");
-    alert("📋 Invite link copied to clipboard!");
-}
-
-function shareRefLink() {
-    const link = document.getElementById('ref-link').value;
-    const text = encodeURIComponent("Join VANTA Mining & earn seloAI tokens!");
-    window.open(`https://t.me{encodeURIComponent(link)}&text=${text}`, "_blank");
-}
-
-function claimMilestone(btn, reward) {
-    if (btn.style.opacity === "0.5") return;
-    state.balance += reward;
-    btn.style.opacity = "0.5";
-    btn.innerText = "Claimed ✓";
-    saveState();
-    updateUI();
-    alert(`🏆 Milestone claimed! +${reward} seloAI`);
-}
-
-// Vault Wallet
-function connectWallet() {
-    alert("🔗 TON Wallet connection initiated! Ready for TonConnect SDK integration.");
-}
-
-// Navigation Switcher
-function switchTab(tabName, el) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('page-' + tabName).classList.add('active');
-    el.classList.add('active');
-}
-
-// Initial Render
-updateUI();
+        
