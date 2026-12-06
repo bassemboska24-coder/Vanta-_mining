@@ -2,104 +2,246 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>VANTA Mining</title>
 <script src="https://telegram.org"></script>
 <style>
-:root{--bg:#09121a;--card:#101e2b;--bdr:#1c3347;--cyan:#00d2ff;--txt:#fff;--mut:#7a94ab;--grn:#10b981;--org:#f59e0b}
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--txt);padding-bottom:85px}
-.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;margin:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-.sec{margin:14px 0 0 0}
-.vrf{color:var(--grn);font-size:12px;margin-top:4px}
-.uvrf{color:var(--org);font-size:12px;margin-top:4px}
-.pill{background:#0b2638;border:1px solid var(--cyan);padding:6px 14px;border-radius:20px;color:var(--cyan);font-weight:700;font-size:15px}
-.page{display:none;padding:0 12px}.page.active{display:block}
-.ring{position:relative;width:220px;height:220px;margin:18px auto;border-radius:50%;border:2px dashed #1e425e;display:flex;justify-content:center;align-items:center}
-.ring-in{width:190px;height:190px;border-radius:50%;border:3px solid var(--cyan);border-top-color:var(--org);display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle,#102a3d,#09121a)}
-.cnt{font-size:26px;font-weight:700;margin:6px 0}
-.dly{position:absolute;bottom:2px;right:2px;background:#142c40;border:1px solid var(--cyan);border-radius:12px;padding:6px 12px;font-size:11px;color:var(--cyan);font-weight:700;cursor:pointer}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px;text-align:center}
-.box span{font-size:12px;color:var(--mut)}.box strong{font-size:16px;color:var(--org);margin-left:4px}
-.p-info{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:6px}
-.p-bg{background:#152636;height:6px;border-radius:4px;overflow:hidden;margin-bottom:14px}
-.p-fill{background:var(--cyan);height:100%;width:1%}
-.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#00d2ff,#3a7bd5);color:#05101a;font-weight:800;font-size:14px;cursor:pointer}
-.btn-o{width:100%;padding:14px;background:#122536;border:1px solid var(--bdr);border-radius:12px;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
-.inp{width:100%;background:#09121a;border:1px solid var(--bdr);color:#fff;padding:11px;border-radius:10px;font-size:13px;margin:10px 0}
-.t-card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.t-btn{background:#14364d;border:1px solid var(--cyan);color:var(--cyan);padding:7px 18px;border-radius:8px;font-weight:600;cursor:pointer}
-.t-btn.done{background:#162430;border-color:#2c4254;color:#5c768d}
-.lvl{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer}
-.lvl.on{border:1.5px solid var(--cyan)}
-.panel{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:12px}
-.row{display:flex;justify-content:space-between;padding:9px 0;font-size:13px;border-bottom:1px solid #172a3b}
-.nav{position:fixed;bottom:0;left:0;width:100%;background:#0d1924;border-top:1px solid var(--bdr);display:flex;padding:10px 0;z-index:99}
-.ni{color:var(--mut);text-align:center;font-size:11px;cursor:pointer;flex:1}.ni.active{color:var(--cyan);font-weight:700}
+  body {
+    background-color: #09121a;
+    color: #ffffff;
+    font-family: sans-serif;
+    margin: 0;
+    padding: 0 0 85px 0;
+    user-select: none;
+  }
+  .header-card {
+    background: #101e2b;
+    border: 1px solid #1c3347;
+    border-radius: 14px;
+    margin: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-card { margin: 14px 0 0 0; }
+  .v-txt { color: #10b981; font-size: 12px; margin-top: 4px; }
+  .u-txt { color: #f59e0b; font-size: 12px; margin-top: 4px; }
+  .pill {
+    background: #0b2638;
+    border: 1px solid #00d2ff;
+    padding: 6px 14px;
+    border-radius: 20px;
+    color: #00d2ff;
+    font-weight: bold;
+    font-size: 15px;
+  }
+  .page { display: none; padding: 0 12px; }
+  .page.active { display: block; }
+  .ring {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 18px auto;
+    border-radius: 50%;
+    border: 2px dashed #1e425e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .ring-in {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    border: 3px solid #00d2ff;
+    border-top-color: #f59e0b;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #0d2030;
+  }
+  .cnt { font-size: 26px; font-weight: bold; margin: 6px 0; }
+  .dly-btn {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: #142c40;
+    border: 1px solid #00d2ff;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: #00d2ff;
+    font-weight: bold;
+  }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .box {
+    background: #101e2b;
+    border: 1px solid #1c3347;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .box span { font-size: 12px; color: #7a94ab; }
+  .box strong { font-size: 16px; color: #f59e0b; margin-left: 4px; }
+  .p-info { display: flex; justify-content: space-between; font-size: 12px; color: #7a94ab; margin-bottom: 6px; }
+  .p-bg { background: #152636; height: 6px; border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+  .p-fill { background: #00d2ff; height: 100%; width: 1%; }
+  .btn-main {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+    color: #05101a;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .btn-sub {
+    width: 100%;
+    padding: 14px;
+    background: #122536;
+    border: 1px solid #1c3347;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .inp {
+    width: 100%;
+    box-sizing: border-box;
+    background: #09121a;
+    border: 1px solid #1c3347;
+    color: #fff;
+    padding: 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .t-card {
+    background: #101e2b;
+    border: 1px solid #1c3347;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .t-btn {
+    background: #14364d;
+    border: 1px solid #00d2ff;
+    color: #00d2ff;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+  .t-btn.done { background: #162430; border-color: #2c4254; color: #5c768d; }
+  .lvl-card {
+    background: #101e2b;
+    border: 1px solid #1c3347;
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .lvl-card.on { border: 2px solid #00d2ff; }
+  .panel {
+    background: #101e2b;
+    border: 1px solid #1c3347;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    font-size: 13px;
+    border-bottom: 1px solid #172a3b;
+  }
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #0d1924;
+    border-top: 1px solid #1c3347;
+    display: flex;
+    padding: 10px 0;
+    z-index: 999;
+  }
+  .ni { color: #7a94ab; text-align: center; font-size: 11px; flex: 1; }
+  .ni.active { color: #00d2ff; font-weight: bold; }
 </style>
 </head>
 <body>
-<div class="card"><div><h4>seloAI Operator</h4><div class="vrf">● Verified Node</div></div><div class="pill">⚡ <span id="bal">630.54</span></div></div>
 
+<div class="header-card">
+  <div><h4 style="margin:0">seloAI Operator</h4><div class="v-txt">● Verified Node</div></div>
+  <div class="pill">⚡ <span id="bal">630.54</span></div>
+</div>
+
+<!-- 1. CORE -->
 <div id="p-core" class="page active">
-  <div class="ring"><div class="ring-in"><span style="font-size:11px;color:var(--mut)">24H TANK</span><div class="cnt" id="tnk">+0.701840</div><span style="font-size:12px;color:var(--org)" id="clvl">LVL 2 • 20 TH/s</span></div><button class="dly" onclick="daily()">🎁<br>Daily</button></div>
-  <div class="g2">
-    <div class="box"><span>Speed</span><strong id="spd">600/d</strong><div style="font-size:11px;color:var(--grn);margin-top:4px" id="tmr">● 23:58:19</div></div>
-    <div class="box"><span>Rank</span><strong id="rnk">Level 2</strong><div style="font-size:11px;color:var(--mut);margin-top:4px">Hold: <span id="hld">630</span></div></div>
+  <div class="ring">
+    <div class="ring-in">
+      <span style="font-size:11px;color:#7a94ab">24H TANK</span>
+      <div class="cnt" id="tnk">+0.701840</div>
+      <span style="font-size:12px;color:#f59e0b" id="clvl">LVL 2 • 20 TH/s</span>
+    </div>
+    <button type="button" class="dly-btn" id="btn-daily">🎁<br>Daily</button>
   </div>
+
+  <div class="g2">
+    <div class="box"><span>Speed</span><strong id="spd">600/d</strong><div style="font-size:11px;color:#10b981;margin-top:4px" id="tmr">● 23:58:19</div></div>
+    <div class="box"><span>Rank</span><strong id="rnk">Level 2</strong><div style="font-size:11px;color:#7a94ab;margin-top:4px">Hold: <span id="hld">630</span></div></div>
+  </div>
+
   <div class="p-info"><span>Tank: <span id="pct">0.1%</span></span><span>Halving: 24.8M</span></div>
   <div class="p-bg"><div class="p-fill" id="bar"></div></div>
-  <button class="btn" onclick="harvest()">⚡ HARVEST 24H MINING</button>
-  <div class="card sec"><div><h4>seloAI Operator</h4><div class="uvrf">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
+
+  <button type="button" class="btn-main" id="btn-harvest">⚡ HARVEST 24H MINING</button>
+
+  <div class="header-card sec-card">
+    <div><h4 style="margin:0">seloAI Operator</h4><div class="u-txt">● Unverified Node</div></div>
+    <div class="pill">⚡ 0.00</div>
+  </div>
 </div>
 
+<!-- 2. TASKS -->
 <div id="p-tasks" class="page">
-  <div class="t-card"><div><b>🎬 Watch Video Ads</b><div style="font-size:12px;color:var(--org)">+30 seloAI • <span id="adc">1</span>/10</div></div><button class="t-btn" onclick="ad(this)">Watch</button></div>
-  <div class="t-card"><div><b>🆔 Add Bot Tag to Name</b><div style="font-size:12px;color:var(--org)">+50 seloAI</div></div><button class="t-btn done" onclick="tsk(this,50)">Done</button></div>
-  <div class="t-card"><div><b>📸 Share in Story</b><div style="font-size:12px;color:var(--org)">+50 seloAI</div></div><button class="t-btn done" onclick="tsk(this,50)">Done</button></div>
-  <div class="t-card"><div><b>📡 Official Channel</b><div style="font-size:12px;color:var(--org)">+250 (@f_6ua)</div></div><button class="t-btn done" onclick="tsk(this,250)">Done</button></div>
-  <div class="t-card"><div><b>💬 Community Chat</b><div style="font-size:12px;color:var(--org)">+250 (@fjdzcb)</div></div><button class="t-btn done" onclick="tsk(this,250)">Done</button></div>
-  <div class="panel"><b>📢 Promote Link (+300)</b><input class="inp" id="plnk" placeholder="Paste channel link"><button class="btn" onclick="promo()">Submit Link</button></div>
+  <div class="t-card"><div><b>🎬 Watch Video Ads</b><div style="font-size:12px;color:#f59e0b">+30 seloAI • <span id="adc">1</span>/10</div></div><button type="button" class="t-btn" id="btn-ad">Watch</button></div>
+  <div class="t-card"><div><b>🆔 Add Bot Tag to Name</b><div style="font-size:12px;color:#f59e0b">+50 seloAI</div></div><button type="button" class="t-btn done">Done</button></div>
+  <div class="t-card"><div><b>📸 Share in Story</b><div style="font-size:12px;color:#f59e0b">+50 seloAI</div></div><button type="button" class="t-btn done">Done</button></div>
+  <div class="t-card"><div><b>📡 Official Channel</b><div style="font-size:12px;color:#f59e0b">+250 (@f_6ua)</div></div><button type="button" class="t-btn done">Done</button></div>
+  <div class="t-card"><div><b>💬 Community Chat</b><div style="font-size:12px;color:#f59e0b">+250 (@fjdzcb)</div></div><button type="button" class="t-btn done">Done</button></div>
+  <div class="panel"><b>📢 Promote Link (+300)</b><input class="inp" id="plnk" placeholder="Paste channel link"><button type="button" class="btn-main" id="btn-promo">Submit Link</button></div>
 </div>
 
+<!-- 3. SPEED -->
 <div id="p-speed" class="page">
-  <div class="card sec" style="margin-bottom:12px"><div><h4>seloAI Operator</h4><div class="uvrf">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
+  <div class="header-card sec-card" style="margin-bottom:12px"><div><h4 style="margin:0">seloAI Operator</h4><div class="u-txt">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
   <div class="g2" id="lvls"></div>
 </div>
 
+<!-- 4. FRIENDS -->
 <div id="p-friends" class="page">
-  <div class="card sec" style="margin-bottom:12px"><div><h4>seloAI Operator</h4><div class="uvrf">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
-  <div class="panel" style="text-align:center"><h4>Invite Friends & Earn 10% Lifetime</h4><input class="inp" style="text-align:center" id="rlnk" value="https://t.me" readonly><div class="g2" style="margin:0"><button class="btn" onclick="cpy()">📋 Copy</button><button class="btn-o" onclick="shr()">📤 Share</button></div></div>
-  <div class="g3"><div class="box"><span>Earned</span><strong>38</strong></div><div class="box"><span>Active</span><strong style="color:var(--grn)">3</strong></div><div class="box"><span>Pending</span><strong>18</strong></div></div>
-  <div class="panel"><h4 style="margin-bottom:8px">🏆 Squad Milestones</h4><div class="g2" style="margin:0"><button class="t-btn" onclick="ml(this,500)">3 Friends (+500)</button><button class="t-btn" onclick="ml(this,1000)">25 Friends (+1K)</button><button class="t-btn" onclick="ml(this,2500)">50 Friends (+2.5K)</button><button class="t-btn" onclick="ml(this,5000)">100 Friends (+5K)</button></div></div>
-  <div class="panel"><h4 style="margin-bottom:8px">👥 Invited Friends</h4><div class="row"><span>AMR (LVL 3)</span><b style="color:var(--grn)">+20.27</b></div><div class="row"><span>Donia (LVL 4)</span><b style="color:var(--grn)">+36.23</b></div></div>
+  <div class="header-card sec-card" style="margin-bottom:12px"><div><h4 style="margin:0">seloAI Operator</h4><div class="u-txt">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
+  <div class="panel" style="text-align:center"><h4 style="margin:0">Invite Friends & Earn 10% Lifetime</h4><input class="inp" style="text-align:center" id="rlnk" value="https://t.me" readonly><div class="g2" style="margin:0"><button type="button" class="btn-main" id="btn-copy">📋 Copy</button><button type="button" class="btn-sub" id="btn-share">📤 Share</button></div></div>
+  <div class="g3"><div class="box"><span>Earned</span><strong>38</strong></div><div class="box"><span>Active</span><strong style="color:#10b981">3</strong></div><div class="box"><span>Pending</span><strong>18</strong></div></div>
+  <div class="panel"><h4 style="margin:0 0 8px 0">🏆 Squad Milestones</h4><div class="g2" style="margin:0"><button type="button" class="t-btn ms-btn" data-r="500">3 Friends (+500)</button><button type="button" class="t-btn ms-btn" data-r="1000">25 Friends (+1K)</button><button type="button" class="t-btn ms-btn" data-r="2500">50 Friends (+2.5K)</button><button type="button" class="t-btn ms-btn" data-r="5000">100 Friends (+5K)</button></div></div>
+  <div class="panel"><h4 style="margin:0 0 8px 0">👥 Invited Friends</h4><div class="row"><span>AMR (LVL 3)</span><b style="color:#10b981">+20.27</b></div><div class="row"><span>Donia (LVL 4)</span><b style="color:#10b981">+36.23</b></div></div>
 </div>
 
+<!-- 5. VAULT -->
 <div id="p-vault" class="page">
-  <div class="card sec" style="margin-bottom:12px"><div><h4>seloAI Operator</h4><div class="uvrf">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
-  <div class="panel" style="text-align:center"><div style="font-size:40px">👛</div><h3>VANTA Vault & Wallet</h3><p style="font-size:12px;color:var(--mut);margin:8px 0 14px">Connect your TON wallet to verify your node and withdraw seloAI tokens.</p><button class="btn" onclick="alert('TON Wallet Connected!')">🔗 Connect TON Wallet</button></div>
-  <div class="panel"><h4 style="margin-bottom:8px">📊 Node Summary</h4><div class="row"><span>Available Balance</span><b id="vbal">630.54 seloAI</b></div><div class="row"><span>Network</span><b style="color:var(--cyan)">TON Mainnet</b></div><div class="row"><span>Withdrawal Status</span><b style="color:var(--org)">TGE Soon</b></div></div>
+  <div class="header-card sec-card" style="margin-bottom:12px"><div><h4 style="margin:0">seloAI Operator</h4><div class="u-txt">● Unverified Node</div></div><div class="pill">⚡ 0.00</div></div>
+  <div class="panel" style="text-align:center"><div style="font-size:40px">👛</div><h3 style="margin:8px 0">VANTA Vault & Wallet</h3><p style="font-size:12px;color:#7a94ab;margin:8px 0 14px">Connect your TON wallet to verify your node and withdraw seloAI tokens.</p><button type="button" class="btn-main" id="btn-wallet">🔗 Connect TON Wallet</button></div>
+  <div class="panel"><h4 style="margin:0 0 8px 0">📊 Node Summary</h4><div class="row"><span>Available Balance</span><b id="vbal">630.54 seloAI</b></div><div class="row"><span>Network</span><b style="color:#00d2ff">TON Mainnet</b></div><div class="row"><span>Withdrawal Status</span><b style="color:#f59e0b">TGE Soon</b></div></div>
 </div>
 
+<!-- NAVIGATION -->
 <div class="nav">
-  <div class="ni active" onclick="tab('core',this)">⚛️<br>Core</div>
-  <div class="ni" onclick="tab('tasks',this)">🎯<br>Tasks</div>
-  <div class="ni" onclick="tab('speed',this)">🚀<br>Speed</div>
-  <div class="ni" onclick="tab('friends',this)">👥<br>Friends</div>
-  <div class="ni" onclick="tab('vault',this)">👛<br>Vault</div>
-</div>
-
-<script>
-try{window.Telegram.WebApp.expand()}catch(e){}
-let s={b:630.54,m:0.701840,l:2,d:0,a:1,t:86299};
-try{let x=localStorage.getItem('v3');if(x)s=JSON.parse(x)}catch(e){}
-const L=[{l:1,n:"Trainee I",h:0,th:15,d:500},{l:2,n:"Trainee II",h:116,th:20,d:600},{l:3,n:"Trainee III",h:1200,th:25,d:700},{l:4,n:"Trainee IV",h:2500,th:30,d:850},{l:5,n:"Trainee V",h:5000,th:40,d:1000},{l:6,n:"Trainee VI",h:7500,th:50,d:1200}];
-function sv(){try{localStorage.setItem('v3',JSON.stringify(s))}catch(e){}}
-function ui(){
-  let c=L.find(x=>x.l===s.l)||L[0];
-  document.getElementById('bal').innerText=s.b.toFixed(2);
-  document.getElementById('vbal').innerText=s.b.toFixed(2)+" seloAI";
-  document.getElementById('tnk').innerText="+"+s.m.toFixed(6);
-                                                                                                                         
+  <div class="ni active" data-t="core">⚛️<br>Core</div>
+                        
