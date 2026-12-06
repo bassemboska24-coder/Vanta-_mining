@@ -1,227 +1,217 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>seloAI Pro</title>
-<script src="https://telegram.org"></script>
-<style>
-:root{--bg:#040711;--card:#0b1120;--acc:#00f2fe;--acc2:#4facfe;--gold:#fbbf24;--grn:#10b981;--red:#ef4444}
-*{box-sizing:border-box;font-family:system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at 50% 0%,#0f2942 0%,var(--bg) 70%);color:#f8fafc;margin:0;padding:12px 12px 86px;min-height:100vh}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,23,42,.85);border:1px solid rgba(0,242,254,.25);border-radius:16px;margin-bottom:14px}
-.badge{background:rgba(0,242,254,.15);border:1px solid var(--acc);padding:6px 12px;border-radius:12px;font-weight:800;color:var(--acc);font-size:13px}
-.core{position:relative;width:170px;height:170px;margin:4px auto 14px;display:flex;align-items:center;justify-content:center}
-.r1{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(0,242,254,.45);animation:sp 14s linear infinite}
-.r2{position:absolute;inset:12px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-bottom-color:var(--gold);animation:spR 6s linear infinite}
-.cin{width:126px;height:126px;border-radius:50%;background:radial-gradient(circle,#132a46,#060b19);box-shadow:0 0 25px rgba(0,242,254,.3),inset 0 0 16px rgba(0,242,254,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
-.gift{position:absolute;right:-16px;bottom:4px;background:rgba(0,242,254,.18);border:1px solid var(--acc);border-radius:12px;padding:6px 9px;text-align:center;font-size:10px;font-weight:700;color:var(--acc);cursor:pointer;z-index:5}
-@keyframes sp{100%{transform:rotate(360deg)}}@keyframes spR{100%{transform:rotate(-360deg)}}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.st{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
-.bar{height:7px;background:#1e293b;border-radius:10px;overflow:hidden;margin:6px 0 12px}
-.fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));width:5%;transition:.3s}
-.btn{width:100%;padding:14px;border:none;border-radius:15px;background:linear-gradient(90deg,var(--acc2),var(--acc));color:#040711;font-weight:900;font-size:14px;cursor:pointer}
-.card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sbtn{background:rgba(0,242,254,.12);border:1px solid var(--acc);color:var(--acc);padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
-.sbtn:disabled{opacity:.4;border-color:#64748b;color:#64748b}
-.lvl{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px;text-align:center;cursor:pointer}
-.lvl.act{border-color:var(--acc);box-shadow:0 0 12px rgba(0,242,254,.2)}
-input{width:100%;padding:11px;border-radius:11px;border:1px solid rgba(0,242,254,.25);background:#050914;color:#fff;margin:8px 0;outline:none;font-size:12px}
-.pg{display:none}.pg.on{display:block}
-.dock{position:fixed;bottom:10px;left:10px;right:10px;background:rgba(11,17,32,.97);border:1px solid rgba(0,242,254,.25);border-radius:18px;display:flex;padding:6px;z-index:99}
-.dock div{flex:1;text-align:center;font-size:10px;color:#64748b;padding:4px 0;border-radius:10px;cursor:pointer}
-.dock div.on{background:rgba(0,242,254,.15);color:var(--acc);font-weight:700}
-.dock i{display:block;font-style:normal;font-size:17px;margin-bottom:2px}
-.msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--grn);color:#fff;padding:9px 16px;border-radius:12px;font-size:12px;font-weight:700;display:none;z-index:999}
-.tag{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:700}
-</style>
-</head>
-<body>
-<div id="msg" class="msg"></div>
-<div class="hdr">
-  <div><div id="un" style="font-weight:800;font-size:14px">seloAI Operator</div><div id="vs" style="font-size:11px;color:var(--gold)">● Unverified Node</div></div>
-  <div class="badge">⚡ <span id="bl">0.00</span></div>
-</div>
+import asyncio
+import time
+import aiosqlite
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-<div id="p1" class="pg on">
-  <div class="core"><div class="r1"></div><div class="r2"></div>
-    <div class="cin"><small style="font-size:9px;color:var(--acc)">24H TANK</small><div id="cn" style="font-size:20px;font-weight:900;margin:2px 0">+0.000000</div><small id="lv" style="font-size:10px;color:var(--gold)">LVL 1 • 15 TH/s</small></div>
-    <div class="gift" onclick="dly()">🎁<br>Daily</div>
-  </div>
-  <div class="g2">
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Speed</small><b style="color:var(--gold)"><span id="rt">500</span>/d</b><div id="tmr" style="font-size:10px;color:var(--grn)">● 23:59:59</div></div>
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Rank</small><b style="color:var(--acc)" id="rk">Level 1</b><div style="font-size:10px;color:#94a3b8">Hold: <span id="hd">0</span></div></div>
-  </div>
-  <div class="row" style="font-size:11px;color:#94a3b8"><span>Tank: <b id="pct" style="color:var(--acc)">0%</b></span><span>Halving: 24.8M</span></div>
-  <div class="bar"><div class="fill" id="fl"></div></div>
-  <button class="btn" onclick="harvest()">⚡ HARVEST 24H MINING</button>
-</div>
+# ================= الإعدادات الأساسية =================
+BOT_TOKEN = "ضع_توكن_البوت_هنا"
+ADMIN_ID = 123456789  # ضع رقم الـ ID الخاص بحسابك على تيليجرام
+WEBAPP_URL = "https://github.io" # رابط صفحتك على GitHub Pages
+MIN_WITHDRAW = 100.0  # الحد الأدنى للسحب
 
-<div id="p2" class="pg">
-  <div class="card row"><div><b>🎬 Watch Video Ads</b><br><small style="color:var(--gold)">+30 seloAI • <span id="adc">0</span>/10</small></div><button class="sbtn" onclick="adTask()">Watch</button></div>
-  <div class="card row"><div><b>🆔 Add Bot Tag to Name</b><br><small style="color:var(--gold)">+50 seloAI</small></div><button class="sbtn" onclick="tsk('',50,this)">Verify</button></div>
-  <div class="card row"><div><b>📸 Share in Story</b><br><small style="color:var(--gold)">+50 seloAI</small></div><button class="sbtn" onclick="tsk('',50,this)">Share</button></div>
-  <div class="card row"><div><b>📡 Official Channel</b><br><small style="color:var(--gold)">+250 (@f_6ua)</small></div><button class="sbtn" onclick="tsk('f_6ua',250,this)">Join</button></div>
-  <div class="card row"><div><b>💬 Community Chat</b><br><small style="color:var(--gold)">+250 (@fjdzcb)</small></div><button class="sbtn" onclick="tsk('fjdzcb',250,this)">Join</button></div>
-  <div class="card"><b>📢 Promote Link (+300)</b><input id="pl" placeholder="Paste channel link"><button class="btn" style="padding:10px;font-size:12px" onclick="prm()">Submit Link</button></div>
-</div>
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+app = FastAPI()
 
-<div id="p3" class="pg"><div class="g2" id="lvls"></div></div>
+# السماح للواجهة بالاتصال بالسيرفر
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-<div id="p4" class="pg">
-  <div class="card" style="text-align:center">
-    <b>Invite Friends & Earn 10% Lifetime</b>
-    <input id="rl" readonly>
-    <div class="g2"><button class="btn" style="padding:10px;font-size:12px" onclick="cpy()">📋 Copy</button><button class="sbtn" style="padding:10px" onclick="shr()">📤 Share</button></div>
-  </div>
-  <div class="g3">
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Earned</small><b style="color:var(--acc)">38</b></div>
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Active</small><b style="color:var(--grn)">3</b></div>
-    <div class="st"><small style="color:#94a3b8;font-size:10px">Pending</small><b style="color:var(--gold)">18</b></div>
-  </div>
-  <div class="card"><b style="font-size:12px;color:var(--acc)">🏆 Squad Milestones</b>
-    <div class="g2" style="margin-top:8px">
-      <button class="sbtn" onclick="pop('Need 3 LVL2 friends!',1)">3 Friends (+500)</button>
-      <button class="sbtn" onclick="pop('Need 25 LVL2 friends!',1)">25 Friends (+1K)</button>
-      <button class="sbtn" onclick="pop('Need 50 LVL2 friends!',1)">50 Friends (+2.5K)</button>
-      <button class="sbtn" onclick="pop('Need 100 LVL2 friends!',1)">100 Friends (+5K)</button>
-    </div>
-  </div>
-  <div class="card" style="font-size:12px"><b style="display:block;margin-bottom:6px">👥 Invited Friends</b>
-    <div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>AMR (LVL 3)</span><span class="tag" style="background:rgba(16,185,129,.15);color:var(--grn)">+20.27</span></div>
-    <div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>Donia (LVL 4)</span><span class="tag" style="background:rgba(16,185,129,.15);color:var(--grn)">+36.23</span></div>
-    <div class="row" style="padding:6px 0"><span>Shady (LVL 1)</span><span class="tag" style="background:rgba(251,191,36,.15);color:var(--gold)">Pending</span></div>
-  </div>
-</div>
+# ================= قاعدة البيانات =================
+async def init_db():
+    async with aiosqlite.connect("vanta.db") as db:
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                username TEXT,
+                balance REAL DEFAULT 0.0,
+                speed REAL DEFAULT 500.0,
+                level INTEGER DEFAULT 1,
+                last_harvest INTEGER,
+                wallet TEXT DEFAULT NULL
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS withdrawals (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER,
+                amount REAL,
+                wallet TEXT,
+                status TEXT DEFAULT 'pending'
+            )
+        """)
+        await db.commit()
 
-<div id="p5" class="pg">
-  <div class="card" style="text-align:center;padding:24px 14px">
-    <div style="font-size:38px;margin-bottom:8px">👛</div>
-    <b style="font-size:16px">VANTA Vault & Wallet</b>
-    <p style="font-size:12px;color:#94a3b8;margin:8px 0 16px">Connect your TON wallet to verify your node and withdraw seloAI tokens.</p>
-    <button class="btn" onclick="wlt()">🔗 Connect TON Wallet</button>
-  </div>
-  <div class="card">
-    <b style="font-size:12px;color:var(--acc)">📊 Node Summary</b>
-    <div class="row" style="margin-top:10px;font-size:12px"><span style="color:#94a3b8">Available Balance</span><b id="vbl">0.00 seloAI</b></div>
-    <div class="row" style="margin-top:6px;font-size:12px"><span style="color:#94a3b8">Network</span><b style="color:var(--acc)">TON Mainnet</b></div>
-    <div class="row" style="margin-top:6px;font-size:12px"><span style="color:#94a3b8">Withdrawal Status</span><b style="color:var(--gold)">TGE Soon</b></div>
-  </div>
-</div>
+# ================= أوامر البوت ولوحة الأدمن =================
+@dp.message(Command("start"))
+async def start_cmd(message: types.Message):
+    user_id = message.from_user.id
+    username = message.from_user.username or "Operator"
+    now = int(time.time())
 
-<div class="dock">
-  <div class="on" onclick="tab(1,this)"><i>⚛️</i>Core</div>
-  <div onclick="tab(2,this)"><i>🎯</i>Tasks</div>
-  <div onclick="tab(3,this)"><i>🚀</i>Speed</div>
-  <div onclick="tab(4,this)"><i>👥</i>Friends</div>
-  <div onclick="tab(5,this)"><i>👛</i>Vault</div>
-                      <script>
-const BOT_USER = "VantaMiningAI";
-const tg = window.Telegram ? window.Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); }
+    async with aiosqlite.connect("vanta.db") as db:
+        await db.execute(
+            "INSERT OR IGNORE INTO users (user_id, username, last_harvest) VALUES (?, ?, ?)",
+            (user_id, username, now)
+        )
+        await db.commit()
 
-const LVLS = [
-  {l:1, n:"Trainee I", req:0, th:15, r:500},
-  {l:2, n:"Trainee II", req:116, th:20, r:600},
-  {l:3, n:"Trainee III", req:1200, th:25, r:700},
-  {l:4, n:"Trainee IV", req:2500, th:30, r:850},
-  {l:5, n:"Trainee V", req:5000, th:40, r:1000},
-  {l:6, n:"Trainee VI", req:7500, th:50, r:1200}
-];
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="⚡ تشغيل التعدين (VANTA Mining)", web_app=WebAppInfo(url=WEBAPP_URL))]
+    ])
+    await message.answer(
+        f"أهلاً بك **{username}** في منصة **VANTA Mining**!\n\nاضغط بالأسفل لفتح جهاز التعدين الخاص بك:",
+        reply_markup=kb,
+        parse_mode="Markdown"
+    )
 
-let st = JSON.parse(localStorage.getItem('selo_st')) || { bl: 0, lv: 1, lh: Date.now(), ad: 0, dl: 0, w: false };
-const u = (tg && tg.initDataUnsafe) ? tg.initDataUnsafe.user : null;
-const uid = (u && u.id) ? u.id : Math.floor(100000 + Math.random() * 900000);
-document.getElementById('un').innerText = ((u && u.first_name) ? u.first_name : "seloAI") + " Operator";
-document.getElementById('rl').value = "https://t.me" + BOT_USER + "?start=" + uid;
+# لوحة تحكم الأدمن (تعمل فقط لك)
+@dp.message(Command("admin"))
+async def admin_panel(message: types.Message):
+    if message.from_user.id != ADMIN_ID:
+        return
 
-function sv() { localStorage.setItem('selo_st', JSON.stringify(st)); }
-function pop(txt, err) {
-  const m = document.getElementById('msg');
-  m.innerText = txt; m.style.background = err ? 'var(--red)' : 'var(--grn)'; m.style.display = 'block';
-  clearTimeout(window._mt); window._mt = setTimeout(function() { m.style.display = 'none'; }, 2500);
-}
-function tab(n, el) {
-  document.querySelectorAll('.pg').forEach(function(p) { p.classList.remove('on'); });
-  document.querySelectorAll('.dock div').forEach(function(d) { d.classList.remove('on'); });
-  document.getElementById('p' + n).classList.add('on'); el.classList.add('on');
-  if (n === 3) rLvls();
-}
-function rLvls() {
-  let html = "";
-  for (let i = 0; i < LVLS.length; i++) {
-    let x = LVLS[i];
-    let act = (st.lv === x.l) ? "act" : "";
-    let reqTxt = (x.req === 0) ? "Free" : "Hold " + (x.req >= 1000 ? (x.req / 1000) + "K" : x.req);
-    html += '<div class="lvl ' + act + '" onclick="upLvl(' + x.l + ',' + x.req + ')"><small style="color:var(--acc);font-weight:700">LVL ' + x.l + ' • ' + reqTxt + '</small><div style="font-size:24px;margin:6px 0">🪐</div><b style="font-size:13px;display:block">' + x.n + '</b><small style="color:var(--gold);font-size:10px">' + x.th + ' TH/s • ' + x.r + '/d</small></div>';
-  }
-  document.getElementById('lvls').innerHTML = html;
-}
-function upLvl(l, req) {
-  if (l <= st.lv) return;
-  if (st.bl < req) return pop("Need " + req + " seloAI balance!", 1);
-  st.lv = l; sv(); rLvls(); pop("Upgraded to Level " + l + "!");
-}
-function harvest() {
-  const cur = LVLS[st.lv - 1];
-  const sec = Math.min((Date.now() - st.lh) / 1000, 86400);
-  const amt = sec * (cur.r / 86400);
-  if (amt < 0.0001) return pop("Tank is empty!", 1);
-  st.bl += amt; st.lh = Date.now(); sv(); pop("Harvested +" + amt.toFixed(4) + " seloAI!");
-}
-function dly() {
-  if (Date.now() - st.dl < 86400000) return pop("Daily already claimed!", 1);
-  st.bl += 100; st.dl = Date.now(); sv(); pop("🎁 Daily Bonus +100 seloAI!");
-}
-function adTask() {
-  if (st.ad >= 10) return pop("Max 10 ads reached today!", 1);
-  st.ad++; st.bl += 30; sv(); document.getElementById('adc').innerText = st.ad; pop("+30 seloAI from Ad!");
-}
-function tsk(ch, rew, btn) {
-  if (ch && tg) tg.openTelegramLink("https://t.me" + ch);
-  btn.disabled = true; btn.innerText = "Done"; st.bl += rew; sv(); pop("+" + rew + " seloAI Rewarded!");
-}
-function prm() {
-  const v = document.getElementById('pl').value;
-  if (v.indexOf('t.me') === -1) return pop("Invalid Telegram link!", 1);
-  st.bl += 300; document.getElementById('pl').value = ""; sv(); pop("+300 seloAI for Promo Link!");
-}
-function cpy() { navigator.clipboard.writeText(document.getElementById('rl').value); pop("Referral link copied!"); }
-function shr() {
-  const link = document.getElementById('rl').value;
-  if (tg) tg.openTelegramLink("https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Join VANTA Mining & earn seloAI!"));
-}
-function wlt() {
-  st.w = true; sv(); document.getElementById('vs').innerHTML = "● Verified Node"; document.getElementById('vs').style.color = "var(--grn)"; pop("TON Wallet Connected!");
-}
-setInterval(function() {
-  const cur = LVLS[st.lv - 1];
-  const sec = Math.min((Date.now() - st.lh) / 1000, 86400);
-  const m = sec * (cur.r / 86400);
-  document.getElementById('cn').innerText = "+" + m.toFixed(6);
-  document.getElementById('bl').innerText = st.bl.toFixed(2);
-  document.getElementById('vbl').innerText = st.bl.toFixed(2) + " seloAI";
-  document.getElementById('rt').innerText = cur.r;
-  document.getElementById('lv').innerText = "LVL " + cur.l + " • " + cur.th + " TH/s";
-  document.getElementById('rk').innerText = "Level " + cur.l;
-  document.getElementById('hd').innerText = Math.floor(st.bl);
-  document.getElementById('adc').innerText = st.ad;
-  if (st.w) { document.getElementById('vs').innerHTML = "● Verified Node"; document.getElementById('vs').style.color = "var(--grn)"; }
-  const pct = Math.min((sec / 86400) * 100, 100);
-  document.getElementById('pct').innerText = pct.toFixed(1) + "%";
-  document.getElementById('fl').style.width = Math.max(pct, 5) + "%";
-  const rem = Math.max(86400 - Math.floor(sec), 0);
-  const hh = String(Math.floor(rem / 3600)).padStart(2, '0');
-  const mm = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
-  const ss = String(rem % 60).padStart(2, '0');
-  document.getElementById('tmr').innerText = "● " + hh + ":" + mm + ":" + ss;
-}, 500);
-rLvls();
-</script>
-</body>
-</html>
-</div>
-                                                                                                                       
+    async with aiosqlite.connect("vanta.db") as db:
+        async with db.execute("SELECT COUNT(*), SUM(balance) FROM users") as cursor:
+            total_users, total_bal = await cursor.fetchone()
+        async with db.execute("SELECT COUNT(*) FROM withdrawals WHERE status = 'pending'") as cursor:
+            pending_wd = (await cursor.fetchone())[0]
+
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f"💸 طلبات السحب المعلقة ({pending_wd})", callback_data="admin_withdrawals")],
+        [InlineKeyboardButton(text="📢 إرسال إذاعة للجميع", callback_data="admin_broadcast")]
+    ])
+
+    await message.answer(
+        f"🛠️ **لوحة تحكم الأدمن - VANTA**\n\n"
+        f"👥 إجمالي المعدّنين: **{total_users}**\n"
+        f"💰 إجمالي الأرصدة: **{round(total_bal or 0, 2)}**\n"
+        f"⏳ طلبات سحب معلقة: **{pending_wd}**",
+        reply_markup=kb,
+        parse_mode="Markdown"
+    )
+
+# عرض طلبات السحب للأدمن للموافقة أو الرفض
+@dp.callback_query(F.data == "admin_withdrawals")
+async def show_withdrawals(call: types.CallbackQuery):
+    if call.from_user.id != ADMIN_ID:
+        return
+    async with aiosqlite.connect("vanta.db") as db:
+        async with db.execute("SELECT id, user_id, amount, wallet FROM withdrawals WHERE status = 'pending' LIMIT 5") as cursor:
+            rows = await cursor.fetchall()
+
+    if not rows:
+        await call.answer("لا توجد طلبات سحب معلقة حالياً.", show_alert=True)
+        return
+
+    for wd_id, uid, amount, wallet in rows:
+        kb = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="✅ تم التحويل", callback_data=f"wd_approve_{wd_id}_{uid}"),
+            InlineKeyboardButton(text="❌ رفض", callback_data=f"wd_reject_{wd_id}_{uid}_{amount}")
+        ]])
+        await call.message.answer(
+            f"📌 **طلب سحب #{wd_id}**\n"
+            f"👤 المستخدم: `{uid}`\n"
+            f"💰 المبلغ: **{amount}**\n"
+            f"👛 محفظة TON:\n`{wallet}`",
+            reply_markup=kb,
+            parse_mode="Markdown"
+        )
+
+@dp.callback_query(F.data.startswith("wd_approve_"))
+async def approve_wd(call: types.CallbackQuery):
+    _, _, wd_id, uid = call.data.split("_")
+    async with aiosqlite.connect("vanta.db") as db:
+        await db.execute("UPDATE withdrawals SET status = 'approved' WHERE id = ?", (wd_id,))
+        await db.commit()
+    await call.message.edit_text(f"✅ تمت الموافقة على طلب السحب #{wd_id}")
+    try:
+        await bot.send_message(int(uid), "✅ تم إرسال أرباحك إلى محفظة Tonkeeper الخاصة بك بنجاح!")
+    except:
+        pass
+
+# ================= روابط الاتصال بين الواجهة والسيرفر (API) =================
+@app.post("/api/sync")
+async def sync_user(request: Request):
+    data = await request.json()
+    user_id = data.get("user_id")
+    async with aiosqlite.connect("vanta.db") as db:
+        async with db.execute("SELECT balance, speed, level, last_harvest, wallet FROM users WHERE user_id = ?", (user_id,)) as cursor:
+            user = await cursor.fetchone()
+            if not user:
+                now = int(time.time())
+                await db.execute("INSERT INTO users (user_id, last_harvest) VALUES (?, ?)", (user_id, now))
+                await db.commit()
+                return {"balance": 0.0, "speed": 500.0, "level": 1, "last_harvest": now, "wallet": None}
+            return {"balance": user[0], "speed": user[1], "level": user[2], "last_harvest": user[3], "wallet": user[4]}
+
+@app.post("/api/harvest")
+async def harvest(request: Request):
+    data = await request.json()
+    user_id = data.get("user_id")
+    now = int(time.time())
+    async with aiosqlite.connect("vanta.db") as db:
+        async with db.execute("SELECT balance, speed, last_harvest FROM users WHERE user_id = ?", (user_id,)) as cursor:
+            user = await cursor.fetchone()
+            if user:
+                balance, speed, last_harvest = user
+                # حساب التعدين بناء على السرعة في اليوم (24 ساعة = 86400 ثانية)
+                elapsed = min(now - last_harvest, 86400) 
+                earned = (speed / 86400) * elapsed
+                new_balance = round(balance + earned, 6)
+                await db.execute("UPDATE users SET balance = ?, last_harvest = ? WHERE user_id = ?", (new_balance, now, user_id))
+                await db.commit()
+                return {"status": "ok", "new_balance": new_balance}
+    return {"status": "error"}
+
+@app.post("/api/save_wallet")
+async def save_wallet(request: Request):
+    data = await request.json()
+    user_id = data.get("user_id")
+    wallet = data.get("wallet")
+    async with aiosqlite.connect("vanta.db") as db:
+        await db.execute("UPDATE users SET wallet = ? WHERE user_id = ?", (wallet, user_id))
+        await db.commit()
+    return {"status": "saved"}
+
+@app.post("/api/withdraw")
+async def request_withdraw(request: Request):
+    data = await request.json()
+    user_id = data.get("user_id")
+    amount = float(data.get("amount", 0))
+    async with aiosqlite.connect("vanta.db") as db:
+        async with db.execute("SELECT balance, wallet FROM users WHERE user_id = ?", (user_id,)) as cursor:
+            user = await cursor.fetchone()
+            if not user or not user[1]:
+                return {"status": "error", "msg": "يرجى ربط محفظة Tonkeeper أولاً"}
+            if user[0] < amount or amount < MIN_WITHDRAW:
+                return {"status": "error", "msg": "الرصيد غير كافٍ"}
+            
+            new_bal = round(user[0] - amount, 6)
+            await db.execute("UPDATE users SET balance = ? WHERE user_id = ?", (new_bal, user_id))
+            await db.execute("INSERT INTO withdrawals (user_id, amount, wallet) VALUES (?, ?, ?)", (user_id, amount, user[1]))
+            await db.commit()
+            
+            # إشعار فوري للأدمن
+            await bot.send_message(ADMIN_ID, f"🔔 طلب سحب جديد بقيمة {amount} من المستخدم {user_id}\nاضغط /admin للمراجعة.")
+            return {"status": "ok", "new_balance": new_bal}
+
+# تشغيل البوت والسيرفر معاً
+async def main():
+    await init_db()
+    config = uvicorn.Config(app, host="0.0.0.0", port=8000)
+    server = uvicorn.Server(config)
+    await asyncio.gather(dp.start_polling(bot), server.serve())
+
+if __name__ == "__main__":
+    asyncio.run(main())
+              
