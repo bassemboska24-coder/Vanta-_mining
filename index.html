@@ -1,217 +1,152 @@
-import asyncio
+import telebot
+from telebot import types
+import sqlite3
 import time
-import aiosqlite
-from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
-import uvicorn
-from aiogram import Bot, Dispatcher, types, F
-from aiogram.filters import Command
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-# ================= الإعدادات الأساسية =================
-BOT_TOKEN = "ضع_توكن_البوت_هنا"
-ADMIN_ID = 123456789  # ضع رقم الـ ID الخاص بحسابك على تيليجرام
-WEBAPP_URL = "https://github.io" # رابط صفحتك على GitHub Pages
-MIN_WITHDRAW = 100.0  # الحد الأدنى للسحب
+# Put your Bot Token from @BotFather here
+TOKEN = "YOUR_BOT_TOKEN_HERE"
+bot = telebot.TeleBot(TOKEN)
 
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
-app = FastAPI()
-
-# السماح للواجهة بالاتصال بالسيرفر
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+# Database setup
+conn = sqlite3.connect('mining_bot.db', check_same_thread=False)
+cursor = conn.cursor()
+cursor.execute('''
+CREATE TABLE IF NOT EXISTS users (
+    user_id INTEGER PRIMARY KEY,
+    balance REAL DEFAULT 0.0,
+    speed REAL DEFAULT 0.001,
+    last_claim INTEGER,
+    referrals INTEGER DEFAULT 0
 )
+''')
+conn.commit()
 
-# ================= قاعدة البيانات =================
-async def init_db():
-    async with aiosqlite.connect("vanta.db") as db:
-        await db.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                user_id INTEGER PRIMARY KEY,
-                username TEXT,
-                balance REAL DEFAULT 0.0,
-                speed REAL DEFAULT 500.0,
-                level INTEGER DEFAULT 1,
-                last_harvest INTEGER,
-                wallet TEXT DEFAULT NULL
-            )
-        """)
-        await db.execute("""
-            CREATE TABLE IF NOT EXISTS withdrawals (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER,
-                amount REAL,
-                wallet TEXT,
-                status TEXT DEFAULT 'pending'
-            )
-        """)
-        await db.commit()
+def get_user(user_id):
+    cursor.execute("SELECT * FROM users WHERE user_id = ?", (user_id,))
+    user = cursor.fetchone()
+    if not user:
+        now = int(time.time())
+        cursor.execute(
+            "INSERT INTO users (user_id, balance, speed, last_claim, referrals) VALUES (?, 0.0, 0.001, ?, 0)",
+            (user_id, now)
+        )
+        conn.commit()
+        return (user_id, 0.0, 0.001, now, 0)
+    return user
 
-# ================= أوامر البوت ولوحة الأدمن =================
-@dp.message(Command("start"))
-async def start_cmd(message: types.Message):
+def main_menu():
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    btn1 = types.KeyboardButton("⛏️ Claim Mining")
+    btn2 = types.KeyboardButton("💰 My Balance")
+    btn3 = types.KeyboardButton("⚡ Upgrade Speed")
+    btn4 = types.KeyboardButton("👥 Invite Friends")
+    markup.add(btn1, btn2, btn3, btn4)
+    return markup
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
     user_id = message.from_user.id
-    username = message.from_user.username or "Operator"
+    args = message.text.split()
+    
+    cursor.execute("SELECT * FROM users WHERE user_id = ?", (user_id,))
+    is_new = cursor.fetchone() is None
+    get_user(user_id)
+
+    # Referral system
+    if is_new and len(args) > 1 and args[1].isdigit():
+        referrer_id = int(args[1])
+        if referrer_id != user_id:
+            cursor.execute("UPDATE users SET balance = balance + 0.5, referrals = referrals + 1 WHERE user_id = ?", (referrer_id,))
+            conn.commit()
+            try:
+                bot.send_message(referrer_id, "🎉 A new friend joined using your link! You received 0.5 coins.")
+            except:
+                pass
+
+    bot.send_message(
+        message.chat.id,
+        "🚀 **Welcome to the Cloud Mining Bot!**\n\nYour virtual miner has started automatically. Use the buttons below to claim your rewards and upgrade your speed.",
+        parse_mode="Markdown",
+        reply_markup=main_menu()
+    )
+
+@bot.message_handler(func=lambda message: True)
+def handle_buttons(message):
+    user_id = message.from_user.id
+    user = get_user(user_id)
+    _, balance, speed, last_claim, referrals = user
     now = int(time.time())
 
-    async with aiosqlite.connect("vanta.db") as db:
-        await db.execute(
-            "INSERT OR IGNORE INTO users (user_id, username, last_harvest) VALUES (?, ?, ?)",
-            (user_id, username, now)
-        )
-        await db.commit()
+    if message.text == "⛏️ Claim Mining":
+        elapsed_seconds = now - last_claim
+        mined = round(elapsed_seconds * speed, 6)
+        if mined > 0:
+            new_balance = round(balance + mined, 6)
+            cursor.execute("UPDATE users SET balance = ?, last_claim = ? WHERE user_id = ?", (new_balance, now, user_id))
+            conn.commit()
+            bot.send_message(
+                message.chat.id,
+                f"✅ Successfully claimed **{mined}** coins!\n💰 Current Balance: **{new_balance}**",
+                parse_mode="Markdown"
+            )
+        else:
+            bot.send_message(message.chat.id, "⏳ Nothing mined yet, please wait a few seconds.")
 
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="⚡ تشغيل التعدين (VANTA Mining)", web_app=WebAppInfo(url=WEBAPP_URL))]
-    ])
-    await message.answer(
-        f"أهلاً بك **{username}** في منصة **VANTA Mining**!\n\nاضغط بالأسفل لفتح جهاز التعدين الخاص بك:",
-        reply_markup=kb,
-        parse_mode="Markdown"
-    )
-
-# لوحة تحكم الأدمن (تعمل فقط لك)
-@dp.message(Command("admin"))
-async def admin_panel(message: types.Message):
-    if message.from_user.id != ADMIN_ID:
-        return
-
-    async with aiosqlite.connect("vanta.db") as db:
-        async with db.execute("SELECT COUNT(*), SUM(balance) FROM users") as cursor:
-            total_users, total_bal = await cursor.fetchone()
-        async with db.execute("SELECT COUNT(*) FROM withdrawals WHERE status = 'pending'") as cursor:
-            pending_wd = (await cursor.fetchone())[0]
-
-    kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=f"💸 طلبات السحب المعلقة ({pending_wd})", callback_data="admin_withdrawals")],
-        [InlineKeyboardButton(text="📢 إرسال إذاعة للجميع", callback_data="admin_broadcast")]
-    ])
-
-    await message.answer(
-        f"🛠️ **لوحة تحكم الأدمن - VANTA**\n\n"
-        f"👥 إجمالي المعدّنين: **{total_users}**\n"
-        f"💰 إجمالي الأرصدة: **{round(total_bal or 0, 2)}**\n"
-        f"⏳ طلبات سحب معلقة: **{pending_wd}**",
-        reply_markup=kb,
-        parse_mode="Markdown"
-    )
-
-# عرض طلبات السحب للأدمن للموافقة أو الرفض
-@dp.callback_query(F.data == "admin_withdrawals")
-async def show_withdrawals(call: types.CallbackQuery):
-    if call.from_user.id != ADMIN_ID:
-        return
-    async with aiosqlite.connect("vanta.db") as db:
-        async with db.execute("SELECT id, user_id, amount, wallet FROM withdrawals WHERE status = 'pending' LIMIT 5") as cursor:
-            rows = await cursor.fetchall()
-
-    if not rows:
-        await call.answer("لا توجد طلبات سحب معلقة حالياً.", show_alert=True)
-        return
-
-    for wd_id, uid, amount, wallet in rows:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text="✅ تم التحويل", callback_data=f"wd_approve_{wd_id}_{uid}"),
-            InlineKeyboardButton(text="❌ رفض", callback_data=f"wd_reject_{wd_id}_{uid}_{amount}")
-        ]])
-        await call.message.answer(
-            f"📌 **طلب سحب #{wd_id}**\n"
-            f"👤 المستخدم: `{uid}`\n"
-            f"💰 المبلغ: **{amount}**\n"
-            f"👛 محفظة TON:\n`{wallet}`",
-            reply_markup=kb,
+    elif message.text == "💰 My Balance":
+        pending = round((now - last_claim) * speed, 6)
+        bot.send_message(
+            message.chat.id,
+            f"📊 **Account Statistics:**\n\n"
+            f"💰 Available Balance: **{balance}** coins\n"
+            f"⏳ Unclaimed Mining: **{pending}** coins\n"
+            f"⚡ Mining Speed: **{speed}** coins/sec\n"
+            f"👥 Total Referrals: **{referrals}**",
             parse_mode="Markdown"
         )
 
-@dp.callback_query(F.data.startswith("wd_approve_"))
-async def approve_wd(call: types.CallbackQuery):
-    _, _, wd_id, uid = call.data.split("_")
-    async with aiosqlite.connect("vanta.db") as db:
-        await db.execute("UPDATE withdrawals SET status = 'approved' WHERE id = ?", (wd_id,))
-        await db.commit()
-    await call.message.edit_text(f"✅ تمت الموافقة على طلب السحب #{wd_id}")
-    try:
-        await bot.send_message(int(uid), "✅ تم إرسال أرباحك إلى محفظة Tonkeeper الخاصة بك بنجاح!")
-    except:
-        pass
+    elif message.text == "⚡ Upgrade Speed":
+        upgrade_cost = round(speed * 1000, 4)
+        markup = types.InlineKeyboardMarkup()
+        markup.add(types.InlineKeyboardButton(f"Upgrade Now for {upgrade_cost} coins", callback_data="upgrade_speed"))
+        bot.send_message(
+            message.chat.id,
+            f"⚡ Current Speed: **{speed}** coins/sec\n"
+            f"🔼 New Speed: **{round(speed * 1.5, 6)}** coins/sec\n"
+            f"💵 Upgrade Cost: **{upgrade_cost}** coins",
+            parse_mode="Markdown",
+            reply_markup=markup
+        )
 
-# ================= روابط الاتصال بين الواجهة والسيرفر (API) =================
-@app.post("/api/sync")
-async def sync_user(request: Request):
-    data = await request.json()
-    user_id = data.get("user_id")
-    async with aiosqlite.connect("vanta.db") as db:
-        async with db.execute("SELECT balance, speed, level, last_harvest, wallet FROM users WHERE user_id = ?", (user_id,)) as cursor:
-            user = await cursor.fetchone()
-            if not user:
-                now = int(time.time())
-                await db.execute("INSERT INTO users (user_id, last_harvest) VALUES (?, ?)", (user_id, now))
-                await db.commit()
-                return {"balance": 0.0, "speed": 500.0, "level": 1, "last_harvest": now, "wallet": None}
-            return {"balance": user[0], "speed": user[1], "level": user[2], "last_harvest": user[3], "wallet": user[4]}
+    elif message.text == "👥 Invite Friends":
+        bot_username = bot.get_me().username
+        ref_link = f"https://t.me{bot_username}?start={user_id}"
+        bot.send_message(
+            message.chat.id,
+            f"🔗 **Your Referral Link:**\n`{ref_link}`\n\n"
+            f"🎁 You will earn **0.5 coins** for every friend who joins using your link!",
+            parse_mode="Markdown"
+        )
 
-@app.post("/api/harvest")
-async def harvest(request: Request):
-    data = await request.json()
-    user_id = data.get("user_id")
-    now = int(time.time())
-    async with aiosqlite.connect("vanta.db") as db:
-        async with db.execute("SELECT balance, speed, last_harvest FROM users WHERE user_id = ?", (user_id,)) as cursor:
-            user = await cursor.fetchone()
-            if user:
-                balance, speed, last_harvest = user
-                # حساب التعدين بناء على السرعة في اليوم (24 ساعة = 86400 ثانية)
-                elapsed = min(now - last_harvest, 86400) 
-                earned = (speed / 86400) * elapsed
-                new_balance = round(balance + earned, 6)
-                await db.execute("UPDATE users SET balance = ?, last_harvest = ? WHERE user_id = ?", (new_balance, now, user_id))
-                await db.commit()
-                return {"status": "ok", "new_balance": new_balance}
-    return {"status": "error"}
+@bot.callback_query_handler(func=lambda call: call.data == "upgrade_speed")
+def callback_upgrade(call):
+    user_id = call.from_user.id
+    _, balance, speed, _, _ = get_user(user_id)
+    upgrade_cost = round(speed * 1000, 4)
 
-@app.post("/api/save_wallet")
-async def save_wallet(request: Request):
-    data = await request.json()
-    user_id = data.get("user_id")
-    wallet = data.get("wallet")
-    async with aiosqlite.connect("vanta.db") as db:
-        await db.execute("UPDATE users SET wallet = ? WHERE user_id = ?", (wallet, user_id))
-        await db.commit()
-    return {"status": "saved"}
+    if balance >= upgrade_cost:
+        new_balance = round(balance - upgrade_cost, 6)
+        new_speed = round(speed * 1.5, 6)
+        cursor.execute("UPDATE users SET balance = ?, speed = ? WHERE user_id = ?", (new_balance, new_speed, user_id))
+        conn.commit()
+        bot.answer_callback_query(call.id, "✅ Speed upgraded successfully!")
+        bot.edit_message_text(
+            f"🎉 Upgrade Complete!\n⚡ New Speed: **{new_speed}** coins/sec\n💰 Remaining Balance: **{new_balance}**",
+            call.message.chat.id,
+            call.message.message_id,
+            parse_mode="Markdown"
+        )
+    else:
+        bot.answer_callback_query(call.id, "❌ Insufficient balance for this upgrade!", show_alert=True)
 
-@app.post("/api/withdraw")
-async def request_withdraw(request: Request):
-    data = await request.json()
-    user_id = data.get("user_id")
-    amount = float(data.get("amount", 0))
-    async with aiosqlite.connect("vanta.db") as db:
-        async with db.execute("SELECT balance, wallet FROM users WHERE user_id = ?", (user_id,)) as cursor:
-            user = await cursor.fetchone()
-            if not user or not user[1]:
-                return {"status": "error", "msg": "يرجى ربط محفظة Tonkeeper أولاً"}
-            if user[0] < amount or amount < MIN_WITHDRAW:
-                return {"status": "error", "msg": "الرصيد غير كافٍ"}
-            
-            new_bal = round(user[0] - amount, 6)
-            await db.execute("UPDATE users SET balance = ? WHERE user_id = ?", (new_bal, user_id))
-            await db.execute("INSERT INTO withdrawals (user_id, amount, wallet) VALUES (?, ?, ?)", (user_id, amount, user[1]))
-            await db.commit()
-            
-            # إشعار فوري للأدمن
-            await bot.send_message(ADMIN_ID, f"🔔 طلب سحب جديد بقيمة {amount} من المستخدم {user_id}\nاضغط /admin للمراجعة.")
-            return {"status": "ok", "new_balance": new_bal}
-
-# تشغيل البوت والسيرفر معاً
-async def main():
-    await init_db()
-    config = uvicorn.Config(app, host="0.0.0.0", port=8000)
-    server = uvicorn.Server(config)
-    await asyncio.gather(dp.start_polling(bot), server.serve())
-
-if __name__ == "__main__":
-    asyncio.run(main())
-              
+print("Bot is running...")
+bot.infinity_polling()
